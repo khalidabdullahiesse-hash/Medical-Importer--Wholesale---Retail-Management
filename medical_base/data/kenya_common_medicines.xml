@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+    <!--
+        Curated starter inventory based on the Kenya Essential Medicines List
+        2023 (KEML 2023). The KEML is not a demand ranking. Indicative costs
+        are estimates in KES per stated stock unit, not official KEMSA prices.
+        These generic templates must be completed with the actual
+        brand, manufacturer, registration, pack, price, and supplier data
+        before procurement or sale. Replace estimates with supplier quotations.
+    -->
+    <record id="therapeutic_category_analgesics" model="medical.therapeutic.category">
+        <field name="name">Analgesics and Antipyretics</field>
+        <field name="code">ANALG</field>
+    </record>
+    <record id="therapeutic_category_antibacterials" model="medical.therapeutic.category">
+        <field name="name">Antibacterials</field>
+        <field name="code">ABX</field>
+    </record>
+    <record id="therapeutic_category_antiparasitics" model="medical.therapeutic.category">
+        <field name="name">Antiparasitics</field>
+        <field name="code">PARA</field>
+    </record>
+    <record id="therapeutic_category_gastrointestinal" model="medical.therapeutic.category">
+        <field name="name">Gastrointestinal Medicines</field>
+        <field name="code">GI</field>
+    </record>
+    <record id="therapeutic_category_cardiovascular" model="medical.therapeutic.category">
+        <field name="name">Cardiovascular Medicines</field>
+        <field name="code">CV</field>
+    </record>
+    <record id="therapeutic_category_respiratory" model="medical.therapeutic.category">
+        <field name="name">Respiratory Medicines</field>
+        <field name="code">RESP</field>
+    </record>
+    <record id="therapeutic_category_diabetes" model="medical.therapeutic.category">
+        <field name="name">Diabetes Medicines</field>
+        <field name="code">DM</field>
+    </record>
+    <record id="therapeutic_category_vitamins_minerals" model="medical.therapeutic.category">
+        <field name="name">Vitamins and Minerals</field>
+        <field name="code">VITMIN</field>
+    </record>
+
+    <!-- Analgesics and antipyretics -->
+    <record id="product_paracetamol_500mg_tablet" model="product.template">
+        <field name="name">Paracetamol 500 mg Tablet</field>
+        <field name="standard_price">1.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="generic_name">Paracetamol</field><field name="active_ingredient">Paracetamol</field>
+        <field name="dosage_strength">500 mg</field><field name="dosage_form">tablet</field>
+        <field name="drug_schedule">otc</field><field name="therapeutic_category_id" ref="therapeutic_category_analgesics"/>
+        <field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_paracetamol_120mg_5ml_syrup" model="product.template">
+        <field name="name">Paracetamol 120 mg/5 mL Oral Liquid</field>
+        <field name="standard_price">55.0</field><field name="description_purchase">Estimated KES cost per bottle; replace with supplier quotation.</field>
+        <field name="generic_name">Paracetamol</field><field name="active_ingredient">Paracetamol</field>
+        <field name="dosage_strength">120 mg/5 mL</field><field name="dosage_form">syrup</field>
+        <field name="drug_schedule">otc</field><field name="therapeutic_category_id" ref="therapeutic_category_analgesics"/>
+        <field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+
+    <!-- Antibacterials: prescription-only starter templates -->
+    <record id="product_amoxicillin_500mg_capsule" model="product.template">
+        <field name="name">Amoxicillin 500 mg Capsule</field><field name="generic_name">Amoxicillin</field>
+        <field name="standard_price">4.0</field><field name="description_purchase">Estimated KES cost per capsule; replace with supplier quotation.</field>
+        <field name="active_ingredient">Amoxicillin (as trihydrate)</field><field name="dosage_strength">500 mg</field>
+        <field name="dosage_form">capsule</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_antibacterials"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_amoxicillin_250mg_5ml_suspension" model="product.template">
+        <field name="name">Amoxicillin 250 mg/5 mL Oral Suspension</field><field name="generic_name">Amoxicillin</field>
+        <field name="standard_price">85.0</field><field name="description_purchase">Estimated KES cost per bottle; replace with supplier quotation.</field>
+        <field name="active_ingredient">Amoxicillin (as trihydrate)</field><field name="dosage_strength">250 mg/5 mL</field>
+        <field name="dosage_form">other</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_antibacterials"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_amoxicillin_clavulanate_500_125mg_tablet" model="product.template">
+        <field name="name">Amoxicillin/Clavulanic Acid 500 mg/125 mg Tablet</field><field name="generic_name">Amoxicillin + Clavulanic Acid</field>
+        <field name="standard_price">18.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="active_ingredient">Amoxicillin + Clavulanic Acid</field><field name="dosage_strength">500 mg + 125 mg</field>
+        <field name="dosage_form">tablet</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_antibacterials"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_azithromycin_500mg_tablet" model="product.template">
+        <field name="name">Azithromycin 500 mg Tablet</field><field name="generic_name">Azithromycin</field><field name="active_ingredient">Azithromycin</field>
+        <field name="standard_price">30.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">500 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_antibacterials"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_doxycycline_100mg_capsule" model="product.template">
+        <field name="name">Doxycycline 100 mg Capsule</field><field name="generic_name">Doxycycline</field><field name="active_ingredient">Doxycycline</field>
+        <field name="standard_price">3.0</field><field name="description_purchase">Estimated KES cost per capsule; replace with supplier quotation.</field>
+        <field name="dosage_strength">100 mg</field><field name="dosage_form">capsule</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_antibacterials"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_ciprofloxacin_500mg_tablet" model="product.template">
+        <field name="name">Ciprofloxacin 500 mg Tablet</field><field name="generic_name">Ciprofloxacin</field><field name="active_ingredient">Ciprofloxacin</field>
+        <field name="standard_price">6.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">500 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_antibacterials"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_ceftriaxone_1g_injection" model="product.template">
+        <field name="name">Ceftriaxone 1 g Injection</field><field name="generic_name">Ceftriaxone</field><field name="active_ingredient">Ceftriaxone (as sodium salt)</field>
+        <field name="standard_price">65.0</field><field name="description_purchase">Estimated KES cost per vial; replace with supplier quotation.</field>
+        <field name="dosage_strength">1 g/vial</field><field name="dosage_form">injection</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_antibacterials"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+
+    <!-- Gastrointestinal and diarrhoeal disease medicines -->
+    <record id="product_ors_1l_sachet" model="product.template">
+        <field name="name">Oral Rehydration Salts - 1 L Sachet</field><field name="generic_name">Oral Rehydration Salts</field><field name="active_ingredient">Reduced-osmolarity oral rehydration salts</field>
+        <field name="standard_price">12.0</field><field name="description_purchase">Estimated KES cost per sachet; replace with supplier quotation.</field>
+        <field name="dosage_strength">Sachet for 1 L</field><field name="dosage_form">other</field><field name="drug_schedule">otc</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_gastrointestinal"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_zinc_sulfate_20mg_dispersible_tablet" model="product.template">
+        <field name="name">Zinc Sulfate 20 mg Dispersible Tablet</field><field name="generic_name">Zinc Sulfate</field><field name="active_ingredient">Zinc Sulfate</field>
+        <field name="standard_price">2.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">20 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">otc</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_gastrointestinal"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_omeprazole_20mg_capsule" model="product.template">
+        <field name="name">Omeprazole 20 mg Capsule</field><field name="generic_name">Omeprazole</field><field name="active_ingredient">Omeprazole</field>
+        <field name="standard_price">3.0</field><field name="description_purchase">Estimated KES cost per capsule; replace with supplier quotation.</field>
+        <field name="dosage_strength">20 mg</field><field name="dosage_form">capsule</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_gastrointestinal"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+
+    <!-- Antiparasitics -->
+    <record id="product_albendazole_400mg_chewable_tablet" model="product.template">
+        <field name="name">Albendazole 400 mg Chewable Tablet</field><field name="generic_name">Albendazole</field><field name="active_ingredient">Albendazole</field>
+        <field name="standard_price">15.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">400 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">otc</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_antiparasitics"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_artemether_lumefantrine_20_120mg_tablet" model="product.template">
+        <field name="name">Artemether/Lumefantrine 20 mg/120 mg Tablet</field><field name="generic_name">Artemether + Lumefantrine</field><field name="active_ingredient">Artemether + Lumefantrine</field>
+        <field name="standard_price">25.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">20 mg + 120 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_antiparasitics"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+
+    <!-- Cardiovascular medicines -->
+    <record id="product_amlodipine_5mg_tablet" model="product.template">
+        <field name="name">Amlodipine 5 mg Tablet</field><field name="generic_name">Amlodipine</field><field name="active_ingredient">Amlodipine</field>
+        <field name="standard_price">2.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">5 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_cardiovascular"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_enalapril_5mg_tablet" model="product.template">
+        <field name="name">Enalapril 5 mg Tablet</field><field name="generic_name">Enalapril</field><field name="active_ingredient">Enalapril</field>
+        <field name="standard_price">2.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">5 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_cardiovascular"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_hydrochlorothiazide_25mg_tablet" model="product.template">
+        <field name="name">Hydrochlorothiazide 25 mg Tablet</field><field name="generic_name">Hydrochlorothiazide</field><field name="active_ingredient">Hydrochlorothiazide</field>
+        <field name="standard_price">1.5</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">25 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_cardiovascular"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+
+    <!-- Respiratory medicines -->
+    <record id="product_salbutamol_100mcg_inhaler" model="product.template">
+        <field name="name">Salbutamol 100 micrograms/dose Inhaler</field><field name="generic_name">Salbutamol</field><field name="active_ingredient">Salbutamol (as sulfate)</field>
+        <field name="standard_price">350.0</field><field name="description_purchase">Estimated KES cost per inhaler; replace with supplier quotation.</field>
+        <field name="dosage_strength">100 micrograms/dose</field><field name="dosage_form">other</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_respiratory"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+
+    <!-- Diabetes medicines -->
+    <record id="product_metformin_500mg_tablet" model="product.template">
+        <field name="name">Metformin 500 mg Tablet</field><field name="generic_name">Metformin</field><field name="active_ingredient">Metformin</field>
+        <field name="standard_price">2.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">500 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_diabetes"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_gliclazide_80mg_tablet" model="product.template">
+        <field name="name">Gliclazide 80 mg Tablet</field><field name="generic_name">Gliclazide</field><field name="active_ingredient">Gliclazide</field>
+        <field name="standard_price">4.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">80 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">rx</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_diabetes"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+
+    <!-- Vitamins and minerals -->
+    <record id="product_ferrous_salt_60mg_tablet" model="product.template">
+        <field name="name">Ferrous Salt Equivalent to 60 mg Iron Tablet</field><field name="generic_name">Ferrous Salt</field><field name="active_ingredient">Ferrous salt (equivalent to elemental iron)</field>
+        <field name="standard_price">1.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">60 mg elemental iron</field><field name="dosage_form">tablet</field><field name="drug_schedule">otc</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_vitamins_minerals"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_ferrous_salt_folic_acid_tablet" model="product.template">
+        <field name="name">Ferrous Salt/Folic Acid 60 mg/400 micrograms Tablet</field><field name="generic_name">Ferrous Salt + Folic Acid</field><field name="active_ingredient">Ferrous salt + Folic Acid</field>
+        <field name="standard_price">1.5</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">60 mg elemental iron + 400 micrograms</field><field name="dosage_form">tablet</field><field name="drug_schedule">otc</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_vitamins_minerals"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+    <record id="product_folic_acid_5mg_tablet" model="product.template">
+        <field name="name">Folic Acid 5 mg Tablet</field><field name="generic_name">Folic Acid</field><field name="active_ingredient">Folic Acid</field>
+        <field name="standard_price">1.0</field><field name="description_purchase">Estimated KES cost per tablet; replace with supplier quotation.</field>
+        <field name="dosage_strength">5 mg</field><field name="dosage_form">tablet</field><field name="drug_schedule">otc</field>
+        <field name="therapeutic_category_id" ref="therapeutic_category_vitamins_minerals"/><field name="sale_ok">True</field><field name="purchase_ok">True</field><field name="list_price">0.0</field>
+    </record>
+</odoo>

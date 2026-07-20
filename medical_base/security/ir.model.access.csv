@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_medical_therapeutic_category_stock_user,medical.therapeutic.category stock user,model_medical_therapeutic_category,stock.group_stock_user,1,1,1,1
+access_medical_therapeutic_category_purchase_user,medical.therapeutic.category purchase user,model_medical_therapeutic_category,purchase.group_purchase_user,1,1,1,1
+access_medical_import_shipment_user,medical.import.shipment user,model_medical_import_shipment,stock.group_stock_user,1,1,1,0
+access_medical_import_shipment_manager,medical.import.shipment manager,model_medical_import_shipment,stock.group_stock_manager,1,1,1,1
+access_medical_import_shipment_line_user,medical.import.shipment.line user,model_medical_import_shipment_line,stock.group_stock_user,1,1,1,1
+access_medical_compliance_document_user,medical.compliance.document user,model_medical_compliance_document,stock.group_stock_user,1,1,1,0
+access_medical_compliance_document_manager,medical.compliance.document manager,model_medical_compliance_document,stock.group_stock_manager,1,1,1,1
+access_medical_temperature_log_user,medical.temperature.log user,model_medical_temperature_log,stock.group_stock_user,1,1,1,0
+access_medical_temperature_log_manager,medical.temperature.log manager,model_medical_temperature_log,stock.group_stock_manager,1,1,1,1
+access_medical_recall_user,medical.recall user,model_medical_recall,stock.group_stock_user,1,1,1,0
+access_medical_recall_manager,medical.recall manager,model_medical_recall,stock.group_stock_manager,1,1,1,1

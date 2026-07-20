@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="medical_sale_approval_list" model="ir.ui.view">
+        <field name="name">medical.sale.approval.list</field>
+        <field name="model">medical.sale.approval</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'pending'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                <field name="order_id"/>
+                <field name="approval_type"/>
+                <field name="request_date"/>
+                <field name="requested_by_id"/>
+                <field name="trigger_value"/>
+                <field name="threshold_value"/>
+                <field name="state" widget="badge"/>
+                <field name="approver_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="medical_sale_approval_form" model="ir.ui.view">
+        <field name="name">medical.sale.approval.form</field>
+        <field name="model">medical.sale.approval</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" groups="medical_sales_control.group_medical_sales_commercial_approver" invisible="state != 'pending'"/>
+                    <button name="action_reject" type="object" string="Reject" groups="medical_sales_control.group_medical_sales_commercial_approver" invisible="state != 'pending'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,approved,rejected,cancelled"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="order_id" readonly="1"/>
+                            <field name="approval_type" readonly="1"/>
+                            <field name="requested_by_id"/>
+                            <field name="request_date"/>
+                        </group>
+                        <group>
+                            <field name="trigger_value"/>
+                            <field name="threshold_value"/>
+                            <field name="approver_id"/>
+                            <field name="decision_date"/>
+                        </group>
+                    </group>
+                    <group><field name="reason"/><field name="decision_note"/></group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

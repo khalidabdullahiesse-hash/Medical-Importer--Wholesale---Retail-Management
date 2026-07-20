@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="medical_sale_return_list" model="ir.ui.view">
+        <field name="name">medical.sale.return.list</field>
+        <field name="model">medical.sale.return</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'pending'" decoration-success="state in ['approved', 'received', 'credited']" decoration-danger="state == 'rejected'">
+                <field name="name"/>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="request_date"/>
+                <field name="state" widget="badge"/>
+                <field name="return_picking_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="medical_sale_return_form" model="ir.ui.view">
+        <field name="name">medical.sale.return.form</field>
+        <field name="model">medical.sale.return</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" groups="medical_sales_control.group_medical_sales_commercial_approver" invisible="state != 'pending'"/>
+                    <button name="action_reject" type="object" string="Reject" groups="medical_sales_control.group_medical_sales_commercial_approver" invisible="state != 'pending'"/>
+                    <button name="action_receive_to_quarantine" type="object" string="Receive to Quarantine" class="btn-primary" invisible="state != 'approved'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved,received,credited"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="order_id"/><field name="partner_id"/><field name="warehouse_id"/></group>
+                        <group><field name="original_picking_id"/><field name="original_invoice_id"/><field name="return_picking_id"/></group>
+                    </group>
+                    <field name="reason"/>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom">
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="quantity"/>
+                            <field name="product_uom_id"/>
+                            <field name="condition"/>
+                        </list>
+                    </field>
+                    <group><field name="approval_id"/><field name="approved_by_id"/><field name="approved_date"/><field name="decision_note"/></group>
+                    <field name="credit_note_ids" readonly="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

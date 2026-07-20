@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_form_medical_sales_control" model="ir.ui.view">
+        <field name="name">res.partner.form.medical.sales.control</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_submit_commercial_approval" type="object" string="Submit for Approval" class="btn-primary" invisible="commercial_status not in ['draft', 'rejected', 'inactive']"/>
+                    <button name="action_approve_commercial_customer" type="object" string="Approve Customer" class="btn-primary" groups="medical_sales_control.group_medical_sales_customer_approver" invisible="commercial_status != 'pending'"/>
+                    <button name="action_reject_commercial_customer" type="object" string="Reject" groups="medical_sales_control.group_medical_sales_customer_approver" invisible="commercial_status != 'pending'"/>
+                    <button name="action_suspend_commercial_customer" type="object" string="Suspend" groups="medical_sales_control.group_medical_sales_customer_approver" invisible="commercial_status != 'active'"/>
+                    <button name="action_block_commercial_customer" type="object" string="Block" groups="medical_sales_control.group_medical_sales_customer_approver" invisible="commercial_status not in ['active', 'suspended']"/>
+                    <button name="action_reactivate_commercial_customer" type="object" string="Reactivate" groups="medical_sales_control.group_medical_sales_customer_approver" invisible="commercial_status not in ['blocked', 'suspended']"/>
+                    <field name="commercial_status" widget="statusbar" statusbar_visible="draft,pending,active,suspended,blocked"/>
+                </header>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']" position="inside">
+                <group string="Commercial Control">
+                    <group>
+                        <field name="sales_channel"/>
+                        <field name="sales_territory"/>
+                        <field name="commercial_risk_category"/>
+                        <field name="payment_credit_limit"/>
+                    </group>
+                    <group>
+                        <field name="commercial_submitted_by_id"/>
+                        <field name="commercial_submitted_date"/>
+                        <field name="commercial_approved_by_id"/>
+                        <field name="commercial_approved_date"/>
+                    </group>
+                    <field name="commercial_block_reason" placeholder="Reason for rejection, suspension, or blocking..."/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_partner_medical_customer_approval_list" model="ir.ui.view">
+        <field name="name">res.partner.medical.customer.approval.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Pending Customer Approvals" decoration-warning="commercial_status == 'pending'" decoration-danger="commercial_status in ['blocked', 'rejected']">
+                <field name="name"/>
+                <field name="sales_channel"/>
+                <field name="sales_territory"/>
+                <field name="commercial_risk_category"/>
+                <field name="payment_credit_limit"/>
+                <field name="commercial_status" widget="badge"/>
+                <field name="commercial_submitted_by_id"/>
+                <field name="commercial_submitted_date"/>
+            </list>
+        </field>
+    </record>
+</odoo>

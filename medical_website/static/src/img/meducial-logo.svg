@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="104" viewBox="0 0 420 104" role="img" aria-labelledby="title desc">
+  <title id="title">Meducial</title>
+  <desc id="desc">Meducial medical supply logo</desc>
+  <rect width="92" height="92" x="6" y="6" rx="25" fill="#0b5d5b"/>
+  <path d="M52 22c6.8 0 12.4 5.6 12.4 12.4v5.2h5.2C76.4 39.6 82 45.2 82 52s-5.6 12.4-12.4 12.4h-5.2v5.2C64.4 76.4 58.8 82 52 82s-12.4-5.6-12.4-12.4v-5.2h-5.2C27.6 64.4 22 58.8 22 52s5.6-12.4 12.4-12.4h5.2v-5.2C39.6 27.6 45.2 22 52 22Z" fill="#fff"/>
+  <circle cx="74" cy="29" r="9" fill="#8cdbc9" stroke="#0b5d5b" stroke-width="5"/>
+  <text x="116" y="64" fill="#102b2a" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.5">Meducial</text>
+  <text x="118" y="86" fill="#64807d" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" letter-spacing="2.8">HEALTHCARE SUPPLY</text>
+</svg>
+

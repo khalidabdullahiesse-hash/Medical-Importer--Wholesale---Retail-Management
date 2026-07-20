@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_form_medical_customer_status" model="ir.ui.view">
+        <field name="name">sale.order.form.medical.customer.status</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="inside">
+                <button name="action_submit_commercial_approval" type="object" string="Submit for Approval" class="btn-primary" invisible="not commercial_approval_required or commercial_approval_state == 'pending'"/>
+                <button name="action_submit_fefo_override" type="object" string="Request FEFO Override" invisible="state not in ['sale', 'done']"/>
+                <button name="action_start_medical_return" type="object" string="Start Medical Return" invisible="state not in ['sale', 'done']"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_commercial_approvals" type="object" class="oe_stat_button" icon="fa-check-square-o" invisible="approval_count == 0">
+                    <field name="approval_count" widget="statinfo" string="Approvals"/>
+                </button>
+                <button name="action_view_medical_returns" type="object" class="oe_stat_button" icon="fa-undo" invisible="return_count == 0">
+                    <field name="return_count" widget="statinfo" string="Medical Returns"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="commercial_status" related="partner_id.commercial_partner_id.commercial_status" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="commercial_approval_state" widget="badge" readonly="1"/>
+                <field name="commercial_trigger_summary" readonly="1" invisible="not commercial_approval_required"/>
+                <field name="approval_request_reason" placeholder="Explain why approval is requested..." invisible="not commercial_approval_required"/>
+                <field name="fefo_override_reason" placeholder="Explain why a non-FEFO batch is required..." invisible="state not in ['sale', 'done']"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="after">
+                <field name="unit_cost" optional="hide"/>
+                <field name="gross_profit" optional="show"/>
+                <field name="margin_percentage" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='tax_totals']" position="after">
+                <field name="gross_profit" readonly="1"/>
+                <field name="margin_percentage" readonly="1"/>
+                <field name="highest_discount_percentage" readonly="1"/>
+                <field name="open_receivable_amount" readonly="1"/>
+                <field name="confirmed_uninvoiced_amount" readonly="1"/>
+                <field name="total_credit_exposure" readonly="1"/>
+                <field name="remaining_credit" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_list_medical_control" model="ir.ui.view">
+        <field name="name">sale.order.list.medical.control</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="commercial_status" string="Customer Status" widget="badge" optional="show"/>
+                <field name="commercial_approval_state" string="Approval" widget="badge" optional="show"/>
+                <field name="margin_percentage" string="Margin %" optional="show"/>
+                <field name="total_credit_exposure" string="Credit Exposure" widget="monetary" optional="show"/>
+                <field name="commercial_trigger_summary" string="Control Reason" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

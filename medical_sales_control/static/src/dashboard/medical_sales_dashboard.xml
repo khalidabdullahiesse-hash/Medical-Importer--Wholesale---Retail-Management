@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="medical_sales_control.MedicalSalesDashboard">
+        <div class="o_medical_sales_dashboard h-100 overflow-auto">
+            <div class="container-fluid p-3 p-lg-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 mb-1">Sales Home</h1>
+                        <div class="text-muted" t-if="!state.loading">
+                            <t t-out="state.data.company_name"/> · <t t-out="state.data.month_label"/>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary" type="button" t-on-click="loadData">
+                            <i class="fa fa-refresh me-1"/> Refresh
+                        </button>
+                        <button class="btn btn-primary" type="button" t-on-click="createQuotation">
+                            <i class="fa fa-plus me-1"/> New Quotation
+                        </button>
+                    </div>
+                </div>
+
+                <div t-if="state.loading" class="d-flex justify-content-center align-items-center py-5">
+                    <i class="fa fa-spinner fa-spin fa-2x text-primary"/>
+                </div>
+
+                <t t-else="">
+                    <section class="mb-4">
+                        <h2 class="h5 mb-3">Needs Attention</h2>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_medical_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('pending_customers')">
+                                    <span class="o_kpi_icon"><i class="fa fa-user-plus"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.attention.pending_customers"/>
+                                    <span class="o_kpi_label">Pending Customers</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_medical_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('pending_approvals')">
+                                    <span class="o_kpi_icon"><i class="fa fa-check-square-o"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.attention.pending_approvals"/>
+                                    <span class="o_kpi_label">Order Approvals</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_medical_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('controlled_orders')">
+                                    <span class="o_kpi_icon"><i class="fa fa-exclamation-triangle"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.attention.controlled_orders"/>
+                                    <span class="o_kpi_label">Controlled Orders</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_medical_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('short_expiry_orders')">
+                                    <span class="o_kpi_icon"><i class="fa fa-hourglass-half"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.attention.short_expiry_orders"/>
+                                    <span class="o_kpi_label">Short-expiry Orders</span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mb-4">
+                        <h2 class="h5 mb-3">Commercial Performance</h2>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <div class="o_medical_kpi_card">
+                                    <span class="o_kpi_icon o_positive"><i class="fa fa-line-chart"/></span>
+                                    <span class="o_kpi_value" t-out="formatMoney(state.data.commercial.month_sales)"/>
+                                    <span class="o_kpi_label">Sales This Month</span>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <div class="o_medical_kpi_card">
+                                    <span class="o_kpi_icon o_positive"><i class="fa fa-money"/></span>
+                                    <span class="o_kpi_value" t-out="formatMoney(state.data.commercial.month_profit)"/>
+                                    <span class="o_kpi_label">Gross Profit</span>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <div class="o_medical_kpi_card">
+                                    <span class="o_kpi_icon"><i class="fa fa-percent"/></span>
+                                    <span class="o_kpi_value" t-out="formatMargin(state.data.commercial.average_margin)"/>
+                                    <span class="o_kpi_label">Average Margin</span>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_medical_kpi_card w-100 text-start" t-on-click="() => this.openQueue('month_orders')">
+                                    <span class="o_kpi_icon"><i class="fa fa-shopping-cart"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.commercial.month_orders"/>
+                                    <span class="o_kpi_label">Orders This Month</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <button type="button" class="o_medical_summary_row w-100 text-start" t-on-click="() => this.openQueue('quotations')">
+                                    <span>Open Quotations</span>
+                                    <strong><t t-out="state.data.commercial.quotation_count"/> · <t t-out="formatMoney(state.data.commercial.quotation_value)"/></strong>
+                                </button>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <button type="button" class="o_medical_summary_row w-100 text-start" t-on-click="() => this.openQueue('active_customers')">
+                                    <span>Active Customers</span>
+                                    <strong t-out="state.data.commercial.active_customers"/>
+                                </button>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="o_medical_summary_row">
+                                    <span>Confirmed, Not Invoiced</span>
+                                    <strong t-out="formatMoney(state.data.credit.uninvoiced_orders)"/>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="row g-4 mb-4">
+                        <section class="col-12 col-xl-6">
+                            <h2 class="h5 mb-3">Credit &amp; Invoicing</h2>
+                            <div class="o_medical_panel">
+                                <div class="o_medical_metric_line">
+                                    <span>Open Receivables</span>
+                                    <strong t-out="formatMoney(state.data.credit.open_receivable)"/>
+                                </div>
+                                <div class="o_medical_metric_line o_overdue">
+                                    <span>Overdue Receivables</span>
+                                    <strong t-out="formatMoney(state.data.credit.overdue_receivable)"/>
+                                </div>
+                                <button type="button" class="o_medical_metric_line w-100" t-on-click="() => this.openQueue('draft_invoices')">
+                                    <span>Draft Customer Invoices</span>
+                                    <strong t-out="state.data.credit.draft_invoices"/>
+                                </button>
+                            </div>
+                        </section>
+                        <section class="col-12 col-xl-6">
+                            <h2 class="h5 mb-3">Warehouse &amp; Returns</h2>
+                            <div class="o_medical_panel">
+                                <button type="button" class="o_medical_metric_line w-100" t-on-click="() => this.openQueue('ready_deliveries')">
+                                    <span>Ready Deliveries</span>
+                                    <strong t-out="state.data.operations.ready_deliveries"/>
+                                </button>
+                                <button type="button" class="o_medical_metric_line w-100" t-on-click="() => this.openQueue('waiting_deliveries')">
+                                    <span>Waiting Deliveries</span>
+                                    <strong t-out="state.data.operations.waiting_deliveries"/>
+                                </button>
+                                <button type="button" class="o_medical_metric_line w-100" t-on-click="() => this.openQueue('pending_returns')">
+                                    <span>Pending Returns</span>
+                                    <strong t-out="state.data.operations.pending_returns"/>
+                                </button>
+                                <button type="button" class="o_medical_metric_line w-100" t-on-click="() => this.openQueue('quarantine_returns')">
+                                    <span>Returns in Quarantine</span>
+                                    <strong t-out="state.data.operations.quarantine_returns"/>
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+
+                    <section>
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h2 class="h5 mb-0">Recent Quotations &amp; Orders</h2>
+                            <button type="button" class="btn btn-link" t-on-click="() => this.openQueue('quotations')">View Quotations</button>
+                        </div>
+                        <div class="o_medical_panel table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Number</th>
+                                        <th>Customer</th>
+                                        <th>Status</th>
+                                        <th>Approval</th>
+                                        <th class="text-end">Margin</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="state.data.recent_orders" t-as="order" t-key="order.id" class="o_dashboard_order_row" t-on-click="() => this.openOrder(order.id)">
+                                        <td><strong t-out="order.name"/></td>
+                                        <td t-out="order.customer"/>
+                                        <td><span class="badge text-bg-light" t-out="order.state"/></td>
+                                        <td><span t-attf-class="badge o_approval_#{order.approval_key}" t-out="order.approval"/></td>
+                                        <td class="text-end" t-out="formatMargin(order.margin)"/>
+                                        <td class="text-end fw-bold" t-out="formatMoney(order.amount)"/>
+                                    </tr>
+                                    <tr t-if="!state.data.recent_orders.length">
+                                        <td colspan="6" class="text-center text-muted py-4">No quotations or orders yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

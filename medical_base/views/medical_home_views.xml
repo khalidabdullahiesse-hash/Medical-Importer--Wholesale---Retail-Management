@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="action_medical_home" model="ir.actions.client">
+        <field name="name">Home</field>
+        <field name="tag">medical_home</field>
+    </record>
+
+    <!-- Sequence 0 makes the launcher the default page after login. -->
+    <menuitem
+        id="menu_medical_home"
+        name="Home"
+        action="action_medical_home"
+        sequence="0"
+    />
+</odoo>

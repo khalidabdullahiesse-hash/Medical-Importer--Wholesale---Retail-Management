@@ -1,0 +1,35 @@
+.o_list_view .o_data_cell.o_medical_expiry_progress {
+    .o_progressbar {
+        display: flex;
+        justify-content: flex-start;
+    }
+
+    .o_progress {
+        width: 88px;
+        height: 6px;
+        border: 0;
+        border-radius: 999px;
+        background: #e9edf2;
+    }
+
+    .o_progress > div {
+        border-radius: inherit;
+        background-color: #22a06b !important;
+    }
+
+    .o_progressbar_value {
+        display: none !important;
+    }
+}
+
+.o_list_view tr.text-danger .o_medical_expiry_progress .o_progress > div {
+    background-color: #f04452 !important;
+}
+
+.o_list_view tr.text-warning .o_medical_expiry_progress .o_progress > div {
+    background-color: #f59e0b !important;
+}
+
+.o_list_view tr.text-info .o_medical_expiry_progress .o_progress > div {
+    background-color: #2563eb !important;
+}

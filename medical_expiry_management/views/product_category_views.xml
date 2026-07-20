@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_category_form_view_medical_expiry" model="ir.ui.view">
+        <field name="name">product.category.form.medical.expiry</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <field name="removal_strategy_id" position="before">
+                <field name="is_medical_category"/>
+            </field>
+        </field>
+    </record>
+</odoo>

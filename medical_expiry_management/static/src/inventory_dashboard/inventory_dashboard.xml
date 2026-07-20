@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="medical_expiry_management.MedicalInventoryDashboard">
+        <div class="o_medical_inventory_dashboard h-100 overflow-auto">
+            <div class="container-fluid p-3 p-lg-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 mb-1">Inventory Home</h1>
+                        <div class="text-muted" t-if="!state.loading">
+                            <t t-out="state.data.company_name"/> · <t t-out="state.data.date_label"/>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary" type="button" t-on-click="loadData">
+                            <i class="fa fa-refresh me-1"/> Refresh
+                        </button>
+                        <button class="btn btn-primary" type="button" t-on-click="createTransfer">
+                            <i class="fa fa-plus me-1"/> New Transfer
+                        </button>
+                    </div>
+                </div>
+
+                <div t-if="state.loading" class="d-flex justify-content-center align-items-center py-5">
+                    <i class="fa fa-spinner fa-spin fa-2x text-primary"/>
+                </div>
+
+                <t t-else="">
+                    <section class="mb-4">
+                        <h2 class="h5 mb-3">Needs Attention</h2>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_inventory_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('expired_lots')">
+                                    <span class="o_kpi_icon o_danger"><i class="fa fa-calendar-times-o"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.attention.expired_lots"/>
+                                    <span class="o_kpi_label">Expired Lots</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_inventory_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('expiring_lots')">
+                                    <span class="o_kpi_icon o_warning"><i class="fa fa-hourglass-half"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.attention.expiring_lots"/>
+                                    <span class="o_kpi_label">Expiring Within 30 Days</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_inventory_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('quarantine_lots')">
+                                    <span class="o_kpi_icon"><i class="fa fa-shield"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.attention.quarantine_lots"/>
+                                    <span class="o_kpi_label">Lots in Quarantine</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_inventory_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('late_transfers')">
+                                    <span class="o_kpi_icon o_warning"><i class="fa fa-clock-o"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.attention.late_transfers"/>
+                                    <span class="o_kpi_label">Late Transfers</span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mb-4">
+                        <h2 class="h5 mb-3">Inventory Overview</h2>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_inventory_kpi_card w-100 text-start" t-on-click="() => this.openQueue('stocked_products')">
+                                    <span class="o_kpi_icon o_positive"><i class="fa fa-cubes"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.inventory.stocked_products"/>
+                                    <span class="o_kpi_label">Products in Stock</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <div class="o_inventory_kpi_card">
+                                    <span class="o_kpi_icon o_positive"><i class="fa fa-cube"/></span>
+                                    <span class="o_kpi_value" t-out="formatQuantity(state.data.inventory.on_hand_units)"/>
+                                    <span class="o_kpi_label">On Hand Units</span>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <div class="o_inventory_kpi_card">
+                                    <span class="o_kpi_icon o_positive"><i class="fa fa-check-circle-o"/></span>
+                                    <span class="o_kpi_value" t-out="formatQuantity(state.data.inventory.available_units)"/>
+                                    <span class="o_kpi_label">Available Units</span>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <div class="o_inventory_kpi_card">
+                                    <span class="o_kpi_icon"><i class="fa fa-building-o"/></span>
+                                    <span class="o_kpi_value" t-out="state.data.inventory.warehouses"/>
+                                    <span class="o_kpi_label">Warehouses</span>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="o_inventory_summary_row"><span>Lots / Serials in Stock</span><strong t-out="state.data.inventory.lots_in_stock"/></div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="o_inventory_summary_row"><span>Internal Locations</span><strong t-out="state.data.inventory.internal_locations"/></div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="o_inventory_summary_row"><span>Cold-chain Products in Stock</span><strong t-out="state.data.inventory.cold_chain_products"/></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="row g-4 mb-4">
+                        <section class="col-12 col-xl-6">
+                            <h2 class="h5 mb-3">Warehouse Operations</h2>
+                            <div class="o_inventory_panel">
+                                <button type="button" class="o_inventory_metric_line w-100" t-on-click="() => this.openQueue('receipts_ready')"><span>Ready Receipts</span><strong t-out="state.data.operations.receipts_ready"/></button>
+                                <button type="button" class="o_inventory_metric_line w-100" t-on-click="() => this.openQueue('receipts_waiting')"><span>Waiting Receipts</span><strong t-out="state.data.operations.receipts_waiting"/></button>
+                                <button type="button" class="o_inventory_metric_line w-100" t-on-click="() => this.openQueue('deliveries_ready')"><span>Ready Deliveries</span><strong t-out="state.data.operations.deliveries_ready"/></button>
+                                <button type="button" class="o_inventory_metric_line w-100" t-on-click="() => this.openQueue('deliveries_waiting')"><span>Waiting Deliveries</span><strong t-out="state.data.operations.deliveries_waiting"/></button>
+                                <button type="button" class="o_inventory_metric_line w-100" t-on-click="() => this.openQueue('internal_transfers')"><span>Open Internal Transfers</span><strong t-out="state.data.operations.internal_transfers"/></button>
+                            </div>
+                        </section>
+                        <section class="col-12 col-xl-6">
+                            <h2 class="h5 mb-3">Stock Quality</h2>
+                            <div class="o_inventory_panel">
+                                <button type="button" class="o_inventory_metric_line w-100" t-on-click="() => this.openQueue('released_lots')"><span>Released Lots</span><strong t-out="state.data.quality.released"/></button>
+                                <button type="button" class="o_inventory_metric_line w-100" t-on-click="() => this.openQueue('quarantine_lots')"><span>Quarantine / Sampling Lots</span><strong t-out="state.data.attention.quarantine_lots"/></button>
+                                <button type="button" class="o_inventory_metric_line o_overdue w-100" t-on-click="() => this.openQueue('rejected_lots')"><span>Rejected Lots</span><strong t-out="state.data.quality.rejected"/></button>
+                                <button type="button" class="o_inventory_metric_line o_overdue w-100" t-on-click="() => this.openQueue('recalled_lots')"><span>Recalled Lots</span><strong t-out="state.data.quality.recalled"/></button>
+                                <div class="o_inventory_metric_line"><span>Late Receipts / Deliveries</span><strong><t t-out="state.data.operations.late_receipts"/> / <t t-out="state.data.operations.late_deliveries"/></strong></div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <section>
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h2 class="h5 mb-0">Recent Transfers</h2>
+                            <button type="button" class="btn btn-link" t-on-click="() => this.openQueue('all_transfers')">View Transfers</button>
+                        </div>
+                        <div class="o_inventory_panel table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead><tr><th>Reference</th><th>Operation</th><th>From</th><th>To</th><th>Scheduled</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="state.data.recent_transfers" t-as="transfer" t-key="transfer.id" class="o_dashboard_transfer_row" t-on-click="() => this.openTransfer(transfer.id)">
+                                        <td><strong t-out="transfer.name"/></td><td t-out="transfer.operation"/><td t-out="transfer.source"/><td t-out="transfer.destination"/><td t-out="transfer.scheduled_date"/>
+                                        <td><span t-attf-class="badge o_transfer_#{transfer.state_key}" t-out="transfer.state"/></td>
+                                    </tr>
+                                    <tr t-if="!state.data.recent_transfers.length"><td colspan="6" class="text-center text-muted py-4">No transfers yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

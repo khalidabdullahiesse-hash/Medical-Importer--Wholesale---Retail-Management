@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_form_expiry_urgency" model="ir.ui.view">
+        <field name="name">sale.order.form.expiry.urgency</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']" position="before">
+                <field name="available_inventory_product_ids" invisible="1"/>
+                <field name="available_inventory_product_template_ids" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list" position="attributes">
+                <attribute name="decoration-danger">expiry_urgency == 'critical'</attribute>
+                <attribute name="decoration-warning">expiry_urgency == 'warning' or (state in ['draft', 'sent'] and is_product_archived) or sale_line_warn_msg</attribute>
+                <attribute name="decoration-success">expiry_urgency == 'ok'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="attributes">
+                <attribute name="domain">[('id', 'in', parent.available_inventory_product_ids)]</attribute>
+                <attribute name="context">{
+                    'default_lst_price': price_unit,
+                    'default_uom_id': product_uom_id,
+                    'partner_id': parent.partner_id,
+                    'warehouse_id': parent.warehouse_id,
+                    'medical_sale_inventory_only': True,
+                }</attribute>
+                <attribute name="options">{
+                    'show_label_warning': True,
+                    'no_create': True,
+                    'no_create_edit': True,
+                    'no_quick_create': True,
+                }</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="attributes">
+                <attribute name="domain">[('id', 'in', parent.available_inventory_product_template_ids)]</attribute>
+                <attribute name="context">{
+                    'default_list_price': price_unit,
+                    'default_uom_id': product_uom_id,
+                    'partner_id': parent.partner_id,
+                    'warehouse_id': parent.warehouse_id,
+                    'medical_sale_inventory_only': True,
+                }</attribute>
+                <attribute name="options">{
+                    'show_label_warning': True,
+                    'no_create': True,
+                    'no_create_edit': True,
+                    'no_quick_create': True,
+                }</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="after">
+                <field name="free_qty_today"
+                       string="Available to Sell"
+                       readonly="1"
+                       optional="show"
+                       decoration-danger="free_qty_today &lt;= 0"/>
+                <field name="lot_id" string="Confirmed Batch" readonly="1" optional="hide"/>
+                <field name="expiry_date" string="Confirmed Expiry" readonly="1" optional="show"/>
+                <field name="predicted_lot_id" string="Predicted Batch" readonly="1" optional="hide"/>
+                <field name="predicted_expiry_date" string="Predicted Expiry" readonly="1" optional="show"/>
+                <field name="days_to_expiry"
+                       string="Days Until Expiry"
+                       readonly="1"
+                       optional="show"
+                       decoration-danger="expiry_urgency == 'critical'"
+                       decoration-warning="expiry_urgency == 'warning'"
+                       decoration-success="expiry_urgency == 'ok'"/>
+                <field name="expiry_urgency"
+                       string="Expiry Urgency"
+                       widget="badge"
+                       readonly="1"
+                       optional="show"
+                       decoration-danger="expiry_urgency == 'critical'"
+                       decoration-warning="expiry_urgency == 'warning'"
+                       decoration-success="expiry_urgency == 'ok'"
+                       decoration-muted="expiry_urgency == 'none'"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="string">Selling Price</attribute>
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_move_line_operation_expiry_urgency" model="ir.ui.view">
+        <field name="name">stock.move.line.operation.expiry.urgency</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.view_stock_move_line_operation_tree"/>
+        <field name="arch" type="xml">
+            <field name="lot_id" position="after">
+                <field name="days_to_expiry"
+                       readonly="1"
+                       optional="show"
+                       decoration-danger="expiry_urgency == 'critical'"
+                       decoration-warning="expiry_urgency == 'warning'"
+                       decoration-success="expiry_urgency == 'ok'"/>
+                <field name="expiry_urgency"
+                       widget="badge"
+                       readonly="1"
+                       optional="show"
+                       decoration-danger="expiry_urgency == 'critical'"
+                       decoration-warning="expiry_urgency == 'warning'"
+                       decoration-success="expiry_urgency == 'ok'"
+                       decoration-muted="expiry_urgency == 'none'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="stock_move_line_detailed_expiry_urgency" model="ir.ui.view">
+        <field name="name">stock.move.line.detailed.expiry.urgency</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.view_stock_move_line_detailed_operation_tree"/>
+        <field name="arch" type="xml">
+            <field name="lot_id" position="after">
+                <field name="days_to_expiry"
+                       readonly="1"
+                       optional="show"
+                       decoration-danger="expiry_urgency == 'critical'"
+                       decoration-warning="expiry_urgency == 'warning'"
+                       decoration-success="expiry_urgency == 'ok'"/>
+                <field name="expiry_urgency"
+                       widget="badge"
+                       readonly="1"
+                       optional="show"
+                       decoration-danger="expiry_urgency == 'critical'"
+                       decoration-warning="expiry_urgency == 'warning'"
+                       decoration-success="expiry_urgency == 'ok'"
+                       decoration-muted="expiry_urgency == 'none'"/>
+            </field>
+        </field>
+    </record>
+</odoo>

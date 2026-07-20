@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_form_view_medical" model="ir.ui.view">
+        <field name="name">res.partner.form.medical</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='sales_purchases']/group" position="inside">
+                <group string="Medical Roles" name="medical_roles">
+                    <field name="is_manufacturer"/>
+                    <field name="is_pharmaceutical_supplier"/>
+                    <field name="medical_partner_type"/>
+                </group>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']" position="after">
+                <page
+                    string="Medical / Import Info"
+                    name="medical_import_info"
+                    invisible="not is_manufacturer and not is_pharmaceutical_supplier"
+                >
+                    <group>
+                        <group string="Classification">
+                            <field name="is_manufacturer"/>
+                            <field name="is_pharmaceutical_supplier"/>
+                        </group>
+                        <group string="Import Licence">
+                            <field name="import_license_number"/>
+                            <field name="import_license_expiry"/>
+                            <field name="wholesale_license_number"/>
+                            <field name="wholesale_license_expiry"/>
+                            <field name="pharmacy_license_number"/>
+                            <field name="pharmacy_license_expiry"/>
+                        </group>
+                        <group string="Responsible Person">
+                            <field name="responsible_pharmacist"/>
+                            <field name="responsible_pharmacist_license"/>
+                            <field name="tax_identification_number"/>
+                            <field name="payment_credit_limit"/>
+                        </group>
+                    </group>
+                    <group string="Permit Notes"><field name="permit_notes" nolabel="1"/></group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

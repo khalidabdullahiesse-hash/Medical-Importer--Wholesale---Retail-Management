@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_lot_form_medical" model="ir.ui.view">
+        <field name="name">stock.lot.form.medical</field><field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_release" string="Release" type="object" class="btn-primary" invisible="quality_status == 'released'"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="quality_status == 'rejected'"/>
+                    <field name="quality_status" widget="statusbar"/>
+                </header>
+            </xpath>
+            <xpath expr="//group[@name='main_group']" position="after">
+                <group string="Medical Quality">
+                    <group>
+                        <field name="supplier_batch_number"/><field name="manufacturing_date"/>
+                        <field name="import_shipment_id"/><field name="coa_number"/><field name="laboratory_reference"/>
+                    </group><group>
+                        <field name="release_date"/><field name="released_by_id"/><field name="storage_location_note"/>
+                    </group><field name="quality_notes" colspan="2"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

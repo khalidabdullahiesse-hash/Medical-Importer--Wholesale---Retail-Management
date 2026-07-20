@@ -1,0 +1,128 @@
+.o_medical_purchase_home {
+    --purchase-text: #1f2937;
+    position: relative;
+    min-height: 100%;
+    overflow: auto;
+    background: #f3f4f6;
+    color: var(--purchase-text);
+
+    &__wash {
+        position: fixed;
+        inset: 46px 0 auto;
+        height: clamp(110px, 13vw, 175px);
+        background: #fff;
+        clip-path: polygon(0 0, 100% 0, 100% 28%, 0 100%);
+        pointer-events: none;
+    }
+
+    &__content {
+        position: relative;
+        z-index: 1;
+        width: calc(100% - 48px);
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 54px 0 48px;
+    }
+
+    &__header {
+        margin-bottom: 40px;
+        text-align: center;
+        h1 { margin: 0; font-size: 30px; font-weight: 700; }
+        p { margin: 7px 0 0; color: #6b7280; font-size: 14px; }
+    }
+
+    &__sections {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 22px;
+    }
+
+    &__section {
+        padding: 22px 24px 24px;
+        border: 1px solid rgba(31, 41, 55, 0.06);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.58);
+        box-shadow: 0 8px 28px rgba(31, 41, 55, 0.045);
+    }
+
+    &__section h2 {
+        margin: 0 0 20px;
+        color: #111827;
+        font-size: 18px;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, 112px);
+        gap: 20px 12px;
+        align-items: start;
+        justify-content: center;
+    }
+
+    &__item {
+        display: flex;
+        width: 112px;
+        min-width: 0;
+        flex-direction: column;
+        align-items: center;
+        color: var(--purchase-text);
+        text-align: center;
+        text-decoration: none;
+
+        &:focus-visible {
+            color: var(--purchase-text);
+            text-decoration: none;
+
+            .o_medical_purchase_home__icon_box {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 24px rgba(31, 41, 55, 0.14);
+            }
+        }
+    }
+
+    &__icon_box {
+        display: grid;
+        width: 88px;
+        height: 88px;
+        place-items: center;
+        border: 1px solid rgba(142, 75, 125, 0.08);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 6px 16px rgba(31, 41, 55, 0.08);
+        color: #8e4b7d;
+        transition: transform 160ms ease, box-shadow 160ms ease;
+
+        &:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(31, 41, 55, 0.14);
+        }
+
+        .fa { font-size: 39px; }
+    }
+
+    &__label { max-width: 124px; margin-top: 11px; font-size: 13px; font-weight: 600; line-height: 1.3; }
+    &__empty { display: grid; min-height: 200px; place-items: center; align-content: center; gap: 12px; color: #7b8492; }
+}
+
+@media (max-width: 900px) {
+    .o_medical_purchase_home {
+        &__sections { grid-template-columns: 1fr; gap: 18px; }
+        &__grid { grid-template-columns: repeat(auto-fit, 112px); }
+    }
+}
+
+@media (max-width: 600px) {
+    .o_medical_purchase_home {
+        &__content { width: calc(100% - 28px); padding-top: 28px; }
+        &__header { margin-bottom: 32px; }
+        &__header h1 { font-size: 24px; }
+        &__section { padding: 18px 14px 20px; border-radius: 14px; }
+        &__section h2 { margin-bottom: 18px; font-size: 17px; text-align: center; }
+        &__grid { grid-template-columns: repeat(3, 94px); gap: 28px 8px; }
+        &__item { width: 94px; }
+        &__icon_box { width: 82px; height: 82px; .fa { font-size: 36px; } }
+        &__label { max-width: 100px; font-size: 13px; }
+    }
+}

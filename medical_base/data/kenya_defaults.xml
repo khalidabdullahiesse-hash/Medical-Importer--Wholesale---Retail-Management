@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+    <!-- Configure the development database for operation in Kenya. -->
+    <record id="base.main_partner" model="res.partner">
+        <field name="country_id" ref="base.ke"/>
+    </record>
+
+    <record id="base.main_company" model="res.company">
+        <field name="country_id" ref="base.ke"/>
+        <field name="currency_id" ref="base.KES"/>
+    </record>
+
+    <record id="base.user_admin" model="res.users">
+        <field name="tz">Africa/Nairobi</field>
+    </record>
+</odoo>

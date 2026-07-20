@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="medical_import_shipment_form_purchase_receipt" model="ir.ui.view">
+        <field name="name">medical.import.shipment.form.purchase.receipt</field>
+        <field name="model">medical.import.shipment</field>
+        <field name="inherit_id" ref="medical_base.medical_import_shipment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_purchase_order"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-shopping-cart"
+                            invisible="not purchase_order_id">
+                        <field name="purchase_order_id" widget="statinfo" string="Purchase Order"/>
+                    </button>
+                </div>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_link_purchase_receipt"
+                        string="Link PO Receipt"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="not purchase_id or picking_id or state in ('closed', 'cancelled')"/>
+            </xpath>
+            <xpath expr="//field[@name='purchase_order_ids']" position="replace">
+                <field name="purchase_id"
+                       readonly="state in ('closed', 'cancelled')"/>
+                <field name="picking_id"
+                       domain="[('picking_type_code', '=', 'incoming'), ('state', '!=', 'cancel')]"
+                       readonly="state in ('closed', 'cancelled')"/>
+                <field name="purchase_order_ids" invisible="1"/>
+                <field name="purchase_order_id" invisible="1"/>
+                <field name="partner_id" readonly="1"/>
+                <field name="order_date" readonly="1"/>
+                <field name="expected_date" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']" position="before">
+                <field name="is_manual_override" widget="boolean_toggle"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']" position="attributes">
+                <attribute name="readonly">not is_manual_override</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='unit_cost']" position="before">
+                <field name="unit_price"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='manufacturing_date']" position="attributes">
+                <attribute name="string">Issue / Manufacturing Date</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

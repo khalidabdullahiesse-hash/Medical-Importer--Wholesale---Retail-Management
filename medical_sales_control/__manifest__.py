@@ -1,0 +1,38 @@
+{
+    "name": "Medical Sales Control",
+    "summary": "Customer approval and controlled pharmaceutical sales",
+    "version": "19.0.1.0.0",
+    "category": "Sales/Sales",
+    "license": "LGPL-3",
+    "author": "Medical Importer",
+    "depends": [
+        "medical_base",
+        "medical_expiry_management",
+        "sale_management",
+        "sale_stock",
+        "account",
+        "mail",
+    ],
+    "data": [
+        "data/medical_sale_return_sequence.xml",
+        "security/medical_sales_security.xml",
+        "security/ir.model.access.csv",
+        "views/res_partner_views.xml",
+        "views/sale_approval_views.xml",
+        "views/sale_return_views.xml",
+        "views/sale_order_views.xml",
+        "views/account_move_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/medical_sales_menu_views.xml",
+    ],
+    "post_init_hook": "post_init_hook",
+    "assets": {
+        "web.assets_backend": [
+            "medical_sales_control/static/src/dashboard/medical_sales_dashboard.js",
+            "medical_sales_control/static/src/dashboard/medical_sales_dashboard.xml",
+            "medical_sales_control/static/src/dashboard/medical_sales_dashboard.scss",
+        ],
+    },
+    "installable": True,
+    "application": False,
+}

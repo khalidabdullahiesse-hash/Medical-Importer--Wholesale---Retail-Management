@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_medical_import_purchase_user,medical.import purchase user,model_medical_import,purchase.group_purchase_user,1,1,1,0
+access_medical_import_purchase_manager,medical.import purchase manager,model_medical_import,purchase.group_purchase_manager,1,1,1,1
+access_medical_import_stock_user,medical.import stock user,model_medical_import,stock.group_stock_user,1,1,1,0
+access_medical_import_stock_manager,medical.import stock manager,model_medical_import,stock.group_stock_manager,1,1,1,1

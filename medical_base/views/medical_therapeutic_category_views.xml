@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="medical_therapeutic_category_view_list" model="ir.ui.view">
+        <field name="name">medical.therapeutic.category.list</field>
+        <field name="model">medical.therapeutic.category</field>
+        <field name="arch" type="xml">
+            <list string="Therapeutic Categories" editable="bottom">
+                <field name="name"/>
+                <field name="code" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="medical_therapeutic_category_view_form" model="ir.ui.view">
+        <field name="name">medical.therapeutic.category.form</field>
+        <field name="model">medical.therapeutic.category</field>
+        <field name="arch" type="xml">
+            <form string="Therapeutic Category">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="medical_therapeutic_category_action" model="ir.actions.act_window">
+        <field name="name">Therapeutic Categories</field>
+        <field name="res_model">medical.therapeutic.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a therapeutic category</p>
+            <p>Classify medical products by their therapeutic use.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="medical_therapeutic_category_menu"
+        name="Therapeutic Categories"
+        parent="stock.menu_product_in_config_stock"
+        action="medical_therapeutic_category_action"
+        sequence="30"
+    />
+</odoo>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="sequence_medical_operation_routing" model="ir.sequence">
+        <field name="name">Routed Medical Operation</field>
+        <field name="code">medical.operation.routing</field>
+        <field name="prefix">MO-R/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

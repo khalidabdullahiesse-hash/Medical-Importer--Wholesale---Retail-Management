@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_medical_import_shipment" model="ir.sequence">
+        <field name="name">Medical Import Shipment</field>
+        <field name="code">medical.import.shipment</field>
+        <field name="prefix">IMP/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

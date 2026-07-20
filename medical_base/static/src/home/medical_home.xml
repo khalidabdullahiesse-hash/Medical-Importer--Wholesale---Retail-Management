@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="medical_base.MedicalHome">
+        <main class="o_medical_home">
+            <div class="o_medical_home__wash"/>
+            <section class="o_medical_home__content" aria-label="Applications">
+                <div class="o_medical_home__search_wrap">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                    <input
+                        class="o_medical_home__search"
+                        type="search"
+                        placeholder="Search apps..."
+                        aria-label="Search apps"
+                        t-model="state.query"
+                    />
+                </div>
+
+                <div t-if="apps.length" class="o_medical_home__grid">
+                    <a
+                        t-foreach="apps"
+                        t-as="app"
+                        t-key="app.id"
+                        class="o_medical_home__app"
+                        t-att-href="getAppHref(app)"
+                        t-att-data-menu-xmlid="app.xmlid"
+                        t-on-click.prevent="() => this.openApp(app)"
+                    >
+                        <span class="o_medical_home__icon_box">
+                            <img class="o_medical_home__icon" t-att-src="getAppIcon(app)" t-att-alt="app.name"/>
+                        </span>
+                        <span class="o_medical_home__label" t-esc="app.name"/>
+                    </a>
+                </div>
+                <div t-else="" class="o_medical_home__empty">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                    <span>No apps match your search.</span>
+                </div>
+            </section>
+        </main>
+    </t>
+</templates>

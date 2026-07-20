@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_medical_sales" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.medical.sales</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pricing_setting_container']" position="after">
+                <block title="Medical Sales Controls" name="medical_sales_controls">
+                    <setting string="Maximum Sales Discount" help="Discounts above this percentage require approval" company_dependent="1">
+                        <field name="medical_max_sales_discount"/> %
+                    </setting>
+                    <setting string="Minimum Sales Margin" help="Margins below this percentage require approval" company_dependent="1">
+                        <field name="medical_minimum_sale_margin"/> %
+                    </setting>
+                    <setting string="High-value Sale Threshold" help="Orders above this amount require approval" company_dependent="1">
+                        <field name="medical_high_value_sale_amount"/>
+                    </setting>
+                    <setting string="Short-expiry Threshold" help="Batches at or below this remaining shelf life require approval" company_dependent="1">
+                        <field name="medical_short_expiry_days"/> days
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

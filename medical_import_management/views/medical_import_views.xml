@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="medical_import_list_view" model="ir.ui.view">
+        <field name="name">medical.import.list</field>
+        <field name="model">medical.import</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="supplier_id"/>
+                <field name="purchase_order_id"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="medical_import_form_view" model="ir.ui.view">
+        <field name="name">medical.import.form</field>
+        <field name="model">medical.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_create_purchase_order"
+                            string="Create Purchase Order"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,ordered,received"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_purchase_order"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-shopping-cart"
+                                invisible="not purchase_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Purchase Order</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Import July 2026"/></h1>
+                    </div>
+                    <group>
+                        <field name="supplier_id" readonly="state != 'draft'"/>
+                        <field name="purchase_order_id" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_medical_import" model="ir.ui.view">
+        <field name="name">purchase.order.form.medical.import</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//field[@name='partner_id'])[1]" position="after">
+                <!-- Keep the technical link for automation, but Medical Imports
+                     are created from their dedicated Medical Operations page. -->
+                <field name="medical_import_id" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_lot_form_medical_import" model="ir.ui.view">
+        <field name="name">stock.lot.form.medical.import</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="medical_import_id" readonly="1"/>
+                <field name="compliance_status"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_medical_import" model="ir.actions.act_window">
+        <field name="name">Medical Imports</field>
+        <field name="res_model">medical.import</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_new_medical_import" model="ir.actions.act_window">
+        <field name="name">New Medical Import</field>
+        <field name="res_model">medical.import</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="medical_import_form_view"/>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_new_medical_import_record"
+              name="New Medical Import"
+              parent="medical_base.menu_medical_import"
+              action="action_new_medical_import"
+              sequence="1"/>
+
+    <menuitem id="menu_medical_import_records"
+              name="Medical Imports"
+              parent="medical_base.menu_medical_import"
+              action="action_medical_import"
+              sequence="5"/>
+</odoo>

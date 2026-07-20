@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="medical_base.PurchaseHome">
+        <main class="o_medical_purchase_home">
+            <div class="o_medical_purchase_home__wash"/>
+            <section class="o_medical_purchase_home__content" aria-label="Purchase menu">
+                <header class="o_medical_purchase_home__header">
+                    <h1>Purchase</h1>
+                    <p>Manage vendors, quotations, purchase orders, products, and reporting</p>
+                </header>
+
+                <div t-if="sections.length" class="o_medical_purchase_home__sections">
+                    <section t-foreach="sections" t-as="section" t-key="section.id"
+                        class="o_medical_purchase_home__section">
+                        <h2 t-esc="section.name"/>
+                        <div class="o_medical_purchase_home__grid">
+                            <a t-foreach="section.items" t-as="item" t-key="item.id"
+                                class="o_medical_purchase_home__item"
+                                t-att-href="getMenuHref(item)"
+                                t-on-click.prevent="() => this.openMenu(item)">
+                                <span class="o_medical_purchase_home__icon_box">
+                                    <i t-att-class="`fa ${getMenuIcon(item)}`" aria-hidden="true"/>
+                                </span>
+                                <span class="o_medical_purchase_home__label" t-esc="item.name"/>
+                            </a>
+                        </div>
+                    </section>
+                </div>
+                <div t-else="" class="o_medical_purchase_home__empty">
+                    <i class="fa fa-folder-open-o" aria-hidden="true"/>
+                    <span>No purchase operations are available.</span>
+                </div>
+            </section>
+        </main>
+    </t>
+</templates>

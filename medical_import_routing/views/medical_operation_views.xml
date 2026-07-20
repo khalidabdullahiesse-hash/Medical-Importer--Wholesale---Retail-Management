@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="medical_operation_list_view" model="ir.ui.view">
+        <field name="name">medical.operation.routing.list</field>
+        <field name="model">medical.operation</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'rejected'" decoration-success="state == 'approved'">
+                <field name="name"/>
+                <field name="medical_import_id"/>
+                <field name="purchase_order_id"/>
+                <field name="picking_id"/>
+                <field name="reviewer_id"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="medical_operation_kanban_view" model="ir.ui.view">
+        <field name="name">medical.operation.routing.kanban</field>
+        <field name="model">medical.operation</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="medical_import_id"/>
+                <field name="picking_id"/>
+                <field name="reviewer_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="fw-bold"><field name="name"/></div>
+                        <div><field name="medical_import_id"/></div>
+                        <div><field name="picking_id"/></div>
+                        <div><field name="reviewer_id"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="medical_operation_form_view" model="ir.ui.view">
+        <field name="name">medical.operation.routing.form</field>
+        <field name="model">medical.operation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start_review" string="Start Review" type="object"
+                            class="btn-primary" invisible="state != 'pending'"/>
+                    <button name="action_approve" string="Approve and Move to Stock" type="object"
+                            class="btn-primary" invisible="state not in ('pending', 'in_review')"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state not in ('pending', 'in_review')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,in_review,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="medical_import_id" readonly="1"/>
+                            <field name="purchase_order_id" readonly="1"/>
+                            <field name="picking_id" readonly="1"/>
+                        </group>
+                        <group><field name="reviewer_id" readonly="state in ('approved', 'rejected')"/></group>
+                    </group>
+                    <group string="Compliance Review">
+                        <field name="compliance_notes" placeholder="Record lot, expiry, batch, and compliance findings..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_medical_operations" model="ir.actions.act_window">
+        <field name="name">Medical Operations</field>
+        <field name="res_model">medical.operation</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('state', 'in', ('pending', 'in_review'))]</field>
+    </record>
+
+    <record id="purchase_order_form_medical_operation" model="ir.ui.view">
+        <field name="name">purchase.order.form.medical.operation.routing</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_medical_operations" type="object"
+                        class="oe_stat_button" icon="fa-shield"
+                        invisible="not medical_import_id">
+                    <field name="medical_operation_count" widget="statinfo" string="Medical Operations"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_picking_form_medical_operation" model="ir.ui.view">
+        <field name="name">stock.picking.form.medical.operation.routing</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_medical_operation" type="object"
+                        class="oe_stat_button" icon="fa-shield"
+                        invisible="not medical_operation_id">
+                    <div class="o_stat_info"><span class="o_stat_text">Medical Operation</span></div>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="medical_operation_id" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_medical_operations_routing" name="Medical Operations"
+              parent="medical_base.menu_medical_import"
+              action="action_medical_operations" sequence="15"/>
+</odoo>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Odoo's Inventory > Products action enables the "Goods" search filter by
+        default.  Keep Inventory's sensible storable-product creation default,
+        but open the list without a search filter so every product is visible.
+    -->
+    <record id="stock.product_template_action_product" model="ir.actions.act_window">
+        <field name="context">{'default_is_storable': True}</field>
+    </record>
+
+    <!-- Restore Odoo's standard Inventory landing page. -->
+    <record id="stock.menu_stock_root" model="ir.ui.menu">
+        <field name="name">Inventory</field>
+        <field name="action" eval="False"/>
+    </record>
+
+    <menuitem
+        id="stock.stock_picking_type_menu"
+        name="Overview"
+        parent="stock.menu_stock_root"
+        action="stock.stock_picking_type_action"
+        sequence="0"
+    />
+
+    <record id="product_template_form_view_medical" model="ir.ui.view">
+        <field name="name">product.template.form.medical</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Medical Info" name="medical_info">
+                    <group>
+                        <group string="Identification">
+                            <field name="medical_product_type"/>
+                            <field name="generic_name"/>
+                            <field name="brand_name"/>
+                            <field name="active_ingredient"/>
+                            <field name="dosage_strength"/>
+                            <field name="dosage_form"/>
+                            <field name="manufacturer_id" options="{'no_create': True}"/>
+                            <field name="country_of_origin_id" options="{'no_create': True}"/>
+                            <field name="registration_holder_id"/>
+                            <field name="gtin"/>
+                            <field name="atc_code"/>
+                            <field name="pack_size"/>
+                            <field name="unit_of_measure_description"/>
+                        </group>
+                        <group string="Regulatory">
+                            <field name="registration_number"/>
+                            <field name="registration_authority"/>
+                            <field name="drug_schedule"/>
+                            <field name="regulatory_classification_reviewed"/>
+                            <field name="prescription_required"/>
+                            <field name="regulatory_approval_date"/>
+                            <field name="regulatory_expiry_date"/>
+                            <field name="max_retail_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="narcotic_psychotropic"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Storage">
+                            <field name="cold_chain"/>
+                            <field name="storage_temp_min" invisible="not cold_chain"/>
+                            <field name="storage_temp_max" invisible="not cold_chain"/>
+                            <field name="storage_instructions"/>
+                            <field name="shelf_life_months"/>
+                            <field name="minimum_remaining_shelf_life_days"/>
+                            <field name="quarantine_required"/>
+                            <field name="quality_certificate_required"/>
+                        </group>
+                        <group string="Classification">
+                            <field name="therapeutic_category_id" options="{'no_create': True}"/>
+                            <field name="hazard_classification"/>
+                        </group>
+                    </group>
+                    <group string="Medical Notes"><field name="medical_notes" nolabel="1"/></group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_list_view_medical" model="ir.ui.view">
+        <field name="name">product.template.list.medical</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="categ_id" position="after">
+                <field name="drug_schedule" optional="hide"/>
+                <field name="cold_chain" optional="hide"/>
+            </field>
+        </field>
+    </record>
+</odoo>

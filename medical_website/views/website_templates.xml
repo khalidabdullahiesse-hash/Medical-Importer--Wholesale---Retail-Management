@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="meducial_header_logo" inherit_id="website.option_header_brand_logo" name="Meducial Header Logo" priority="60">
+        <xpath expr="//span[@t-field='website.logo']" position="replace">
+            <img src="/medical_website/static/src/img/meducial-logo.svg" width="202" height="50" class="meducial-header-logo" alt="Meducial Healthcare Supply"/>
+        </xpath>
+    </template>
+
+    <template id="meducial_homepage" inherit_id="website.homepage" name="Meducial Professional Homepage" priority="50">
+        <xpath expr="//div[@id='wrap']" position="replace">
+            <div id="wrap" class="oe_structure meducial-site">
+                <section class="med-hero" data-name="Meducial Hero">
+                    <div class="med-orb med-orb-one"/>
+                    <div class="med-orb med-orb-two"/>
+                    <div class="container position-relative">
+                        <div class="row align-items-center g-5">
+                            <div class="col-lg-7">
+                                <div class="med-eyebrow"><span class="med-pulse"/> Trusted healthcare supply, built for Kenya</div>
+                                <h1>Essential medicine.<br/><span>Delivered with certainty.</span></h1>
+                                <p class="med-hero-copy">Meducial connects quality-controlled medical imports to pharmacies, hospitals, clinics, wholesalers, and public health partners—with traceability at every step.</p>
+                                <div class="med-hero-actions">
+                                    <a class="btn med-btn-primary" href="/contactus">Request a supply quote <i class="fa fa-arrow-right ms-2"/></a>
+                                    <a class="btn med-btn-ghost" href="#solutions">Explore our capabilities</a>
+                                </div>
+                                <div class="med-trust-row">
+                                    <span><i class="fa fa-check-circle"/> PPB-aware product records</span>
+                                    <span><i class="fa fa-check-circle"/> Batch &amp; expiry traceability</span>
+                                    <span><i class="fa fa-check-circle"/> Cold-chain monitoring</span>
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="med-command-card">
+                                    <div class="med-command-top">
+                                        <div>
+                                            <small>SUPPLY ASSURANCE</small>
+                                            <h3>Distribution intelligence</h3>
+                                        </div>
+                                        <span class="med-live"><i/> Live controls</span>
+                                    </div>
+                                    <div class="med-shipment">
+                                        <div class="med-shipment-icon"><i class="fa fa-cube"/></div>
+                                        <div class="flex-grow-1">
+                                            <small>INBOUND MEDICAL SHIPMENT</small>
+                                            <strong>Quality review &amp; release</strong>
+                                        </div>
+                                        <span class="med-status">On track</span>
+                                    </div>
+                                    <div class="med-flow">
+                                        <div class="done"><span><i class="fa fa-file-text-o"/></span><b>Documents</b><small>Verified</small></div>
+                                        <i class="med-line"/>
+                                        <div class="done"><span><i class="fa fa-flask"/></span><b>Quality</b><small>Released</small></div>
+                                        <i class="med-line"/>
+                                        <div><span><i class="fa fa-building-o"/></span><b>Stock</b><small>FEFO ready</small></div>
+                                    </div>
+                                    <div class="row g-3 med-metrics">
+                                        <div class="col-6"><div><i class="fa fa-thermometer-half"/><small>Cold chain</small><strong>2–8°C</strong><em>Within range</em></div></div>
+                                        <div class="col-6"><div><i class="fa fa-calendar-check-o"/><small>Expiry policy</small><strong>FEFO</strong><em>Lot controlled</em></div></div>
+                                    </div>
+                                    <div class="med-command-foot"><span><i class="fa fa-shield"/> Traceable from import to customer</span><span>Kenya · KES</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="med-partner-strip" data-name="Customer Types">
+                    <div class="container">
+                        <p>Serving the healthcare supply chain</p>
+                        <div class="med-partner-list">
+                            <span><i class="fa fa-hospital-o"/> Hospitals &amp; clinics</span>
+                            <span><i class="fa fa-plus-square"/> Pharmacies</span>
+                            <span><i class="fa fa-truck"/> Wholesalers</span>
+                            <span><i class="fa fa-university"/> Government &amp; NGOs</span>
+                            <span><i class="fa fa-flask"/> Laboratories</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="solutions" class="med-section med-solutions" data-name="Solutions">
+                    <div class="container">
+                        <div class="med-section-heading">
+                            <div><span class="med-kicker">What we do</span><h2>A safer, smarter medical supply chain</h2></div>
+                            <p>One controlled workflow from overseas procurement and regulatory documents to quality release, warehouse allocation, and accountable customer delivery.</p>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-xl-3"><article class="med-solution-card"><span class="med-card-number">01</span><div class="med-card-icon"><i class="fa fa-globe"/></div><h3>Medical importing</h3><p>Purchase-linked import shipments, permits, customs milestones, landed costs, and document control.</p><a href="/contactus">Plan an import <i class="fa fa-long-arrow-right"/></a></article></div>
+                            <div class="col-md-6 col-xl-3"><article class="med-solution-card featured"><span class="med-card-number">02</span><div class="med-card-icon"><i class="fa fa-shield"/></div><h3>Quality assurance</h3><p>Quarantine, sampling, CoA review, lab references, approval gates, rejection, and recall readiness.</p><a href="#quality">Our quality process <i class="fa fa-long-arrow-right"/></a></article></div>
+                            <div class="col-md-6 col-xl-3"><article class="med-solution-card"><span class="med-card-number">03</span><div class="med-card-icon"><i class="fa fa-cubes"/></div><h3>Wholesale supply</h3><p>Licensed-customer controls, commercial approvals, lot allocation, expiry checks, and returns.</p><a href="/contactus">Become a customer <i class="fa fa-long-arrow-right"/></a></article></div>
+                            <div class="col-md-6 col-xl-3"><article class="med-solution-card"><span class="med-card-number">04</span><div class="med-card-icon"><i class="fa fa-refresh"/></div><h3>Expiry &amp; FEFO</h3><p>First-expiry-first-out allocation, minimum shelf-life rules, quarantine, and proactive expiry controls.</p><a href="#quality">See the controls <i class="fa fa-long-arrow-right"/></a></article></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="portfolio" class="med-section med-portfolio" data-name="Portfolio">
+                    <div class="container">
+                        <div class="row align-items-end mb-5 g-4">
+                            <div class="col-lg-7"><span class="med-kicker light">Therapeutic portfolio</span><h2>Essential categories for everyday care</h2></div>
+                            <div class="col-lg-5"><p>Our starter portfolio is aligned to the Kenya Essential Medicines List 2023 and is completed against applicable PPB product registration before commercial supply.</p></div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6 col-lg-4"><div class="med-category"><span><i class="fa fa-heartbeat"/></span><div><h3>Cardiovascular</h3><p>Amlodipine · Enalapril · Hydrochlorothiazide</p></div><i class="fa fa-arrow-right"/></div></div>
+                            <div class="col-md-6 col-lg-4"><div class="med-category"><span><i class="fa fa-medkit"/></span><div><h3>Anti-infectives</h3><p>Amoxicillin · Azithromycin · Ceftriaxone</p></div><i class="fa fa-arrow-right"/></div></div>
+                            <div class="col-md-6 col-lg-4"><div class="med-category"><span><i class="fa fa-tint"/></span><div><h3>Diabetes care</h3><p>Metformin · Gliclazide · Insulin support</p></div><i class="fa fa-arrow-right"/></div></div>
+                            <div class="col-md-6 col-lg-4"><div class="med-category"><span><i class="fa fa-fire"/></span><div><h3>Pain &amp; fever</h3><p>Paracetamol and essential analgesics</p></div><i class="fa fa-arrow-right"/></div></div>
+                            <div class="col-md-6 col-lg-4"><div class="med-category"><span><i class="fa fa-leaf"/></span><div><h3>Respiratory</h3><p>Salbutamol and respiratory medicines</p></div><i class="fa fa-arrow-right"/></div></div>
+                            <div class="col-md-6 col-lg-4"><div class="med-category"><span><i class="fa fa-circle-o"/></span><div><h3>Nutrition &amp; GI</h3><p>ORS · Zinc · Iron · Folic acid · Omeprazole</p></div><i class="fa fa-arrow-right"/></div></div>
+                        </div>
+                        <div class="med-portfolio-note"><i class="fa fa-info-circle"/><span>Product availability, pack configuration, manufacturer, price, and registration status are confirmed at quotation. Prescription medicines are supplied only through authorised channels.</span><a href="/contactus">Request current catalogue</a></div>
+                    </div>
+                </section>
+
+                <section id="quality" class="med-section med-quality" data-name="Quality and Compliance">
+                    <div class="container">
+                        <div class="row align-items-center g-5">
+                            <div class="col-lg-6">
+                                <div class="med-quality-visual">
+                                    <div class="med-quality-stamp"><i class="fa fa-check"/><strong>Quality<br/>Released</strong><small>Controlled approval</small></div>
+                                    <div class="med-quality-panel">
+                                        <span>LOT TRACEABILITY</span><strong>Every batch. Every movement.</strong>
+                                        <div class="med-bar"><i style="width:100%"/></div>
+                                        <ul><li><i class="fa fa-check"/> Supplier &amp; import documents</li><li><i class="fa fa-check"/> Temperature excursion flags</li><li><i class="fa fa-check"/> Quarantine &amp; laboratory review</li><li><i class="fa fa-check"/> Customer and recall traceability</li></ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <span class="med-kicker">Quality without compromise</span>
+                                <h2>Controls that follow every pack</h2>
+                                <p class="med-lead">Meducial’s operating model is designed around documented release—not assumptions. Inventory only moves through the medical operation flow after its required checks are complete.</p>
+                                <div class="med-quality-list">
+                                    <div><span>01</span><div><h4>Regulatory identity</h4><p>Registration authority, product number, manufacturer, origin, classification, and validity fields.</p></div></div>
+                                    <div><span>02</span><div><h4>Cold-chain visibility</h4><p>Shipment and warehouse temperature logs with automatic excursion indicators.</p></div></div>
+                                    <div><span>03</span><div><h4>Responsible release</h4><p>Quarantine, sample review, certificates, and authorised approval before stock availability.</p></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="about" class="med-section med-about" data-name="About Meducial">
+                    <div class="container">
+                        <div class="med-about-card">
+                            <div class="row align-items-center g-5">
+                                <div class="col-lg-7"><span class="med-kicker light">Why Meducial</span><h2>Built for care teams who cannot afford uncertainty.</h2><p>We combine medical supply operations with disciplined inventory and commercial controls. The result is a clear line of accountability from purchase order to patient-serving organisation.</p></div>
+                                <div class="col-lg-5"><div class="med-principles"><div><i class="fa fa-eye"/><span><strong>Visibility</strong><small>Know the status of every lot</small></span></div><div><i class="fa fa-balance-scale"/><span><strong>Accountability</strong><small>Approvals at critical decisions</small></span></div><div><i class="fa fa-handshake-o"/><span><strong>Partnership</strong><small>Supply built around your needs</small></span></div></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="med-cta" data-name="Call to Action">
+                    <div class="container">
+                        <div class="row align-items-center g-4">
+                            <div class="col-lg-8"><span class="med-kicker">Let’s strengthen your supply</span><h2>Tell us what your facility needs.</h2><p>Request a current catalogue, discuss a medical import, or start a wholesale supply conversation with Meducial.</p></div>
+                            <div class="col-lg-4 text-lg-end"><a href="/contactus" class="btn med-btn-primary">Talk to our supply team <i class="fa fa-arrow-right ms-2"/></a></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="med-footer" data-name="Meducial Footer">
+                    <div class="container">
+                        <div class="row g-5">
+                            <div class="col-lg-5">
+                                <img src="/medical_website/static/src/img/meducial-logo.svg" width="210" height="52" alt="Meducial"/>
+                                <p>Quality-controlled medical importing and wholesale supply for Kenya’s healthcare ecosystem.</p>
+                                <a class="med-footer-contact" href="/contactus"><i class="fa fa-envelope-o"/> Contact our supply team</a>
+                            </div>
+                            <div class="col-6 col-lg-2">
+                                <h4>Navigate</h4>
+                                <a href="/#solutions">Solutions</a><a href="/#portfolio">Portfolio</a><a href="/#quality">Quality</a><a href="/#about">About</a>
+                            </div>
+                            <div class="col-6 col-lg-2">
+                                <h4>Partners</h4>
+                                <span>Hospitals</span><span>Pharmacies</span><span>Wholesalers</span><span>Public health</span>
+                            </div>
+                            <div class="col-lg-3">
+                                <h4>Operating principles</h4>
+                                <span><i class="fa fa-check-circle"/> PPB-aware records</span><span><i class="fa fa-check-circle"/> Lot &amp; expiry traceability</span><span><i class="fa fa-check-circle"/> Controlled quality release</span>
+                            </div>
+                        </div>
+                        <div class="med-footer-bottom"><span>© 2026 Meducial. Healthcare supply with accountability.</span><span>Kenya · KES · Africa/Nairobi</span></div>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+</odoo>

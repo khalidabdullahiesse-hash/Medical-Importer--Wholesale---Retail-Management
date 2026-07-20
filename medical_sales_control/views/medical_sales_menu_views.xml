@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_medical_sales_dashboard" model="ir.actions.client">
+        <field name="name">Sales Home</field>
+        <field name="tag">medical_sales_control.dashboard</field>
+    </record>
+    <record id="sale.sale_menu_root" model="ir.ui.menu">
+        <field name="action" eval="'ir.actions.client,%d' % ref('medical_sales_control.action_medical_sales_dashboard')"/>
+    </record>
+    <record id="action_medical_sales_pending_customers" model="ir.actions.act_window">
+        <field name="name">Pending Customer Approvals</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="medical_sales_control.res_partner_medical_customer_approval_list"/>
+        <field name="domain">[('customer_rank', '&gt;', 0), ('commercial_status', '=', 'pending')]</field>
+    </record>
+    <record id="action_medical_sales_pending_approvals" model="ir.actions.act_window">
+        <field name="name">Pending Sales Approvals</field>
+        <field name="res_model">medical.sale.approval</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'pending')]</field>
+        <field name="context">{'search_default_group_by_approval_type': 1}</field>
+    </record>
+    <record id="action_medical_sales_returns" model="ir.actions.act_window">
+        <field name="name">Medical Sales Returns</field>
+        <field name="res_model">medical.sale.return</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_medical_sales_blocked_orders" model="ir.actions.act_window">
+        <field name="name">Orders Requiring Control</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="domain">[('commercial_approval_required', '=', True)]</field>
+    </record>
+    <record id="sale_order_medical_control_graph" model="ir.ui.view">
+        <field name="name">sale.order.medical.control.graph</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <graph string="Medical Sales Performance" type="bar">
+                <field name="date_order" interval="month"/>
+                <field name="amount_untaxed" type="measure"/>
+                <field name="gross_profit" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="sale_order_medical_control_pivot" model="ir.ui.view">
+        <field name="name">sale.order.medical.control.pivot</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <pivot string="Medical Sales Controls">
+                <field name="date_order" type="row" interval="month"/>
+                <field name="user_id" type="col"/>
+                <field name="amount_untaxed" type="measure"/>
+                <field name="gross_profit" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <menuitem id="menu_medical_sales_control" name="Medical Control" parent="sale.sale_menu_root" action="action_medical_sales_dashboard" sequence="25" groups="medical_sales_control.group_medical_sales_user"/>
+    <menuitem id="menu_medical_sales_dashboard" name="Sales Home" parent="menu_medical_sales_control" action="action_medical_sales_dashboard" sequence="5"/>
+    <menuitem id="menu_medical_sales_pending_customers" name="Pending Customers" parent="menu_medical_sales_control" action="action_medical_sales_pending_customers" sequence="10"/>
+    <menuitem id="menu_medical_sales_pending_approvals" name="Pending Order Approvals" parent="menu_medical_sales_control" action="action_medical_sales_pending_approvals" sequence="20"/>
+    <menuitem id="menu_medical_sales_controlled_orders" name="Controlled Orders" parent="menu_medical_sales_control" action="action_medical_sales_blocked_orders" sequence="30"/>
+    <menuitem id="menu_medical_sales_returns" name="Medical Returns" parent="menu_medical_sales_control" action="action_medical_sales_returns" sequence="40"/>
+</odoo>

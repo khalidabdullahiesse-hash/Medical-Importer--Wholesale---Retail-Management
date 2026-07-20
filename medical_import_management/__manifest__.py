@@ -1,0 +1,25 @@
+{
+    "name": "Medical Import Management",
+    "summary": "Connect medical imports to Odoo purchases and inventory lots",
+    "version": "19.0.1.0.0",
+    "category": "Inventory/Purchase",
+    "license": "LGPL-3",
+    "author": "Medical Importer",
+    "depends": [
+        "medical_base",
+        "account",
+        "purchase",
+        "purchase_stock",
+        "stock",
+        "product",
+        "product_expiry",
+    ],
+    "data": [
+        "security/ir.model.access.csv",
+        "views/medical_import_views.xml",
+        "views/medical_import_shipment_views.xml",
+    ],
+    "pre_init_hook": "pre_init_hook",
+    "installable": True,
+    "application": False,
+}

@@ -1,0 +1,122 @@
+.o_medical_sales_dashboard {
+    background: var(--o-view-background-color, #f8f9fa);
+
+    .o_medical_kpi_card,
+    .o_medical_summary_row,
+    .o_medical_panel {
+        background: var(--o-view-background-color, #fff);
+        border: 1px solid var(--border-color, #dee2e6);
+        border-radius: 0.75rem;
+    }
+
+    button.o_medical_kpi_card,
+    button.o_medical_summary_row,
+    button.o_medical_metric_line {
+        color: inherit;
+        cursor: pointer;
+        transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+
+        &:hover {
+            border-color: var(--o-brand-primary, #714b67);
+            box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.08);
+            transform: translateY(-1px);
+        }
+    }
+
+    .o_medical_kpi_card {
+        min-height: 9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 1.25rem;
+
+        &.o_attention {
+            border-left: 0.3rem solid var(--o-brand-primary, #714b67);
+        }
+    }
+
+    .o_kpi_icon {
+        width: 2.25rem;
+        height: 2.25rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.65rem;
+        color: var(--o-brand-primary, #714b67);
+        background: rgba(113, 75, 103, 0.1);
+
+        &.o_positive {
+            color: var(--success, #198754);
+            background: rgba(25, 135, 84, 0.1);
+        }
+    }
+
+    .o_kpi_value {
+        margin-top: auto;
+        font-size: 1.75rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .o_kpi_label {
+        color: var(--o-main-text-color, #495057);
+    }
+
+    .o_medical_summary_row {
+        min-height: 4.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+    }
+
+    .o_medical_panel {
+        overflow: hidden;
+    }
+
+    .o_medical_metric_line {
+        min-height: 3.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 1.1rem;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--border-color, #dee2e6);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+
+        &.o_overdue strong {
+            color: var(--danger, #dc3545);
+        }
+    }
+
+    .o_dashboard_order_row {
+        cursor: pointer;
+    }
+
+    .o_approval_pending {
+        color: #664d03;
+        background: #fff3cd;
+    }
+
+    .o_approval_approved {
+        color: #0f5132;
+        background: #d1e7dd;
+    }
+
+    .o_approval_rejected,
+    .o_approval_expired {
+        color: #842029;
+        background: #f8d7da;
+    }
+
+    .o_approval_not_required {
+        color: #41464b;
+        background: #e2e3e5;
+    }
+}

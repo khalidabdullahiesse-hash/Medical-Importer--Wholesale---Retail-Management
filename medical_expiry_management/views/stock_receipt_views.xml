@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_picking_form_expiry_quarantine_workflow" model="ir.ui.view">
+        <field name="name">stock.picking.form.expiry.quarantine.workflow</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_expiry_quarantine"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-shield"
+                        invisible="expiry_quarantine_count == 0">
+                    <field name="expiry_quarantine_count"
+                           widget="statinfo"
+                           string="Expiry Quarantine"/>
+                </button>
+            </xpath>
+            <field name="origin" position="after">
+                <field name="expiry_quarantine_source_id"
+                       string="Source Expiry Receipt"
+                       readonly="1"
+                       invisible="not expiry_quarantine_source_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="stock_picking_list_expiry_indicator" model="ir.ui.view">
+        <field name="name">stock.picking.list.expiry.indicator</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-danger">expiry_status == 'expired'</attribute>
+                <attribute name="decoration-warning">expiry_status == 'expiring_soon'</attribute>
+            </xpath>
+            <field name="origin" position="after">
+                <field name="expiry_time_percent"
+                       string="Expiry Time"
+                       widget="progressbar"
+                       class="o_medical_expiry_progress"
+                       optional="show"
+                       invisible="not nearest_expiration_date"/>
+                <field name="nearest_expiration_date"
+                       string="Nearest Expiry"
+                       widget="remaining_days"
+                       optional="show"
+                       invisible="not nearest_expiration_date"/>
+                <field name="expiry_status"
+                       string="Expiry Status"
+                       widget="badge"
+                       optional="show"
+                       decoration-muted="expiry_status == 'no_data'"
+                       decoration-danger="expiry_status == 'expired'"
+                       decoration-warning="expiry_status == 'expiring_soon'"
+                       decoration-success="expiry_status == 'healthy'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="stock_move_line_operation_fefo_receipt" model="ir.ui.view">
+        <field name="name">stock.move.line.operation.fefo.receipt</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="product_expiry.view_stock_move_line_operation_tree_expiry"/>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <field name="lot_id" position="attributes">
+                <attribute name="string">Batch Number</attribute>
+                <attribute name="readonly">parent.picking_code == 'incoming'</attribute>
+            </field>
+            <field name="lot_name" position="attributes">
+                <attribute name="string">Batch Number</attribute>
+                <attribute name="placeholder">Generated automatically</attribute>
+                <attribute name="readonly">parent.picking_code == 'incoming'</attribute>
+            </field>
+            <field name="expiration_date" position="before">
+                <field name="manufacturing_date"
+                       string="Manufacturing / Issue Date"
+                       force_save="1"
+                       optional="show"
+                       column_invisible="parent.picking_code != 'incoming' or parent.has_tracking == 'none'"
+                       readonly="parent.picking_code == 'incoming' or picking_type_use_existing_lots"/>
+            </field>
+            <field name="expiration_date" position="attributes">
+                <attribute name="string">Expiry Date</attribute>
+                <attribute name="optional">show</attribute>
+                <attribute name="readonly">parent.picking_code == 'incoming' or picking_type_use_existing_lots</attribute>
+            </field>
+            <field name="removal_date" position="attributes">
+                <attribute name="string">FEFO Removal Date</attribute>
+                <attribute name="optional">show</attribute>
+                <attribute name="readonly">parent.picking_code == 'incoming' or picking_type_use_existing_lots</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="stock_move_line_detailed_fefo_receipt" model="ir.ui.view">
+        <field name="name">stock.move.line.detailed.fefo.receipt</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="product_expiry.view_stock_move_line_detailed_operation_tree_expiry"/>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <field name="lot_id" position="attributes">
+                <attribute name="string">Batch Number</attribute>
+                <attribute name="readonly">context.get('picking_code') == 'incoming'</attribute>
+            </field>
+            <field name="lot_name" position="attributes">
+                <attribute name="string">Batch Number</attribute>
+                <attribute name="placeholder">Generated automatically</attribute>
+                <attribute name="readonly">context.get('picking_code') == 'incoming'</attribute>
+            </field>
+            <field name="expiration_date" position="before">
+                <field name="manufacturing_date"
+                       string="Manufacturing / Issue Date"
+                       force_save="1"
+                       optional="show"
+                       column_invisible="context.get('picking_code') != 'incoming'"
+                       readonly="context.get('picking_code') == 'incoming' or picking_type_use_existing_lots or (state in ('done', 'cancel') and is_locked)"/>
+            </field>
+            <field name="expiration_date" position="attributes">
+                <attribute name="string">Expiry Date</attribute>
+                <attribute name="optional">show</attribute>
+                <attribute name="readonly">context.get('picking_code') == 'incoming' or picking_type_use_existing_lots</attribute>
+            </field>
+            <field name="removal_date" position="attributes">
+                <attribute name="string">FEFO Removal Date</attribute>
+                <attribute name="optional">show</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

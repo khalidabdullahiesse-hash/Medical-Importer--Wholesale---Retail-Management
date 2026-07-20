@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_medical_operation_approval_user,medical.operation approval user,model_medical_operation,stock.group_stock_user,1,1,1,0
+access_medical_operation_approval_manager,medical.operation approval manager,model_medical_operation,stock.group_stock_manager,1,1,1,1

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_medical_expiry" model="ir.ui.view">
+        <field name="name">product.template.form.medical.expiry</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <field name="tracking" position="after">
+                <field name="fefo_ready" readonly="1"/>
+            </field>
+            <field name="expiration_time" position="attributes">
+                <attribute name="required">is_storable and tracking != 'none' and use_expiration_date</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="sale_in_transit_product_list_view" model="ir.ui.view">
+        <field name="name">sale.in.transit.product.list</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <list string="In Transit Products" create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="default_code" optional="show"/>
+                <field name="in_transit_qty" decoration-info="in_transit_qty &gt; 0"/>
+                <field name="uom_id" groups="uom.group_uom"/>
+                <field name="next_transit_arrival_date"
+                       decoration-info="in_transit_qty &gt; 0"/>
+                <field name="list_price" string="Sales Price"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sale_in_transit_product_kanban_view" model="ir.ui.view">
+        <field name="name">sale.in.transit.product.kanban</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <kanban string="In Transit Products" create="0" sample="0">
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <main>
+                            <div class="h5 mb-2"><field name="name"/></div>
+                            <div t-if="record.default_code.value" class="text-muted">
+                                [<field name="default_code"/>]
+                            </div>
+                            <div class="text-info fw-bold">
+                                In Transit: <field name="in_transit_qty"/>
+                                <field name="uom_id" groups="uom.group_uom"/>
+                            </div>
+                            <div t-if="record.next_transit_arrival_date.raw_value">
+                                Expected Arrival: <field name="next_transit_arrival_date"/>
+                            </div>
+                            <div>
+                                Sales Price:
+                                <field name="list_price"
+                                       widget="monetary"
+                                       options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_sale_in_transit_products" model="ir.actions.act_window">
+        <field name="name">In Transit Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('has_in_transit', '=', True)]</field>
+        <field name="context">{
+            'create': False,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No products are currently in transit.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_sale_in_transit_products_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="sale_in_transit_product_kanban_view"/>
+        <field name="act_window_id" ref="action_sale_in_transit_products"/>
+    </record>
+
+    <record id="action_sale_in_transit_products_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="sale_in_transit_product_list_view"/>
+        <field name="act_window_id" ref="action_sale_in_transit_products"/>
+    </record>
+
+    <menuitem id="menu_sale_in_transit_products"
+              name="Transit"
+              parent="sale.sale_menu_root"
+              action="action_sale_in_transit_products"
+              groups="sales_team.group_sale_salesman"
+              sequence="25"/>
+</odoo>

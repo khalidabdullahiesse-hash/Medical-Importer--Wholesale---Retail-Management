@@ -1,0 +1,37 @@
+{
+    "name": "Medical Expiry Management",
+    "summary": "Automatic FEFO allocation and near-expiry notifications",
+    "version": "19.0.1.0.0",
+    "category": "Inventory/Inventory",
+    "license": "LGPL-3",
+    "author": "Medical Importer",
+    "depends": [
+        "medical_import_management",
+        "stock",
+        "product_expiry",
+        "sale_stock",
+        "purchase",
+        "mail",
+    ],
+    "data": [
+        "security/ir.model.access.csv",
+        "data/ir_sequence_data.xml",
+        "data/ir_cron_data.xml",
+        "views/product_category_views.xml",
+        "views/product_template_views.xml",
+        "views/sale_order_views.xml",
+        "views/stock_receipt_views.xml",
+        "views/inventory_dashboard_views.xml",
+    ],
+    "assets": {
+        "web.assets_backend": [
+            "medical_expiry_management/static/src/scss/expiry_indicator.scss",
+            "medical_expiry_management/static/src/inventory_dashboard/inventory_dashboard.js",
+            "medical_expiry_management/static/src/inventory_dashboard/inventory_dashboard.xml",
+            "medical_expiry_management/static/src/inventory_dashboard/inventory_dashboard.scss",
+        ],
+    },
+    "post_init_hook": "_post_init_hook",
+    "installable": True,
+    "application": False,
+}

@@ -1,0 +1,88 @@
+.o_medical_inventory_dashboard {
+    background: var(--o-view-background-color, #f8f9fa);
+
+    .o_inventory_kpi_card,
+    .o_inventory_summary_row,
+    .o_inventory_panel {
+        background: var(--o-view-background-color, #fff);
+        border: 1px solid var(--border-color, #dee2e6);
+        border-radius: 0.75rem;
+    }
+
+    button.o_inventory_kpi_card,
+    button.o_inventory_metric_line {
+        color: inherit;
+        cursor: pointer;
+        transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+
+        &:hover {
+            border-color: var(--o-brand-primary, #714b67);
+            box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.08);
+            transform: translateY(-1px);
+        }
+    }
+
+    .o_inventory_kpi_card {
+        min-height: 9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 1.25rem;
+
+        &.o_attention {
+            border-left: 0.3rem solid var(--o-brand-primary, #714b67);
+        }
+    }
+
+    .o_kpi_icon {
+        width: 2.25rem;
+        height: 2.25rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.65rem;
+        color: var(--o-brand-primary, #714b67);
+        background: rgba(113, 75, 103, 0.1);
+
+        &.o_positive { color: #198754; background: rgba(25, 135, 84, 0.1); }
+        &.o_warning { color: #a15c00; background: rgba(255, 193, 7, 0.16); }
+        &.o_danger { color: #dc3545; background: rgba(220, 53, 69, 0.1); }
+    }
+
+    .o_kpi_value { margin-top: auto; font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+    .o_kpi_label { color: var(--o-main-text-color, #495057); }
+
+    .o_inventory_summary_row {
+        min-height: 4.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+    }
+
+    .o_inventory_panel { overflow: hidden; }
+
+    .o_inventory_metric_line {
+        min-height: 3.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 1.1rem;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--border-color, #dee2e6);
+
+        &:last-child { border-bottom: 0; }
+        &.o_overdue strong { color: var(--danger, #dc3545); }
+    }
+
+    .o_dashboard_transfer_row { cursor: pointer; }
+    .o_transfer_done { color: #0f5132; background: #d1e7dd; }
+    .o_transfer_assigned { color: #084298; background: #cfe2ff; }
+    .o_transfer_waiting,
+    .o_transfer_confirmed { color: #664d03; background: #fff3cd; }
+    .o_transfer_cancel { color: #842029; background: #f8d7da; }
+    .o_transfer_draft { color: #41464b; background: #e2e3e5; }
+}
