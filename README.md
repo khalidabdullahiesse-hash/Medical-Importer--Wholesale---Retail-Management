@@ -66,3 +66,4 @@ The bundled Odoo Mates accounting add-ons are LGPL-3. Their upstream source and
 pinned commit are recorded in
 `third_party_addons/odoomates_accounting/SOURCE.md`.
 "# Medical-Importer--Wholesale---Retail-Management" 
+"# Medical-Importer--Wholesale---Retail-Management" 
