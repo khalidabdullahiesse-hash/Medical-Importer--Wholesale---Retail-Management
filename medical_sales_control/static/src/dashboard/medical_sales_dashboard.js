@@ -44,7 +44,7 @@ export class MedicalSalesDashboard extends Component {
             pending_customers: {
                 name: "Pending Customer Approvals",
                 res_model: "res.partner",
-                domain: [["customer_rank", ">", 0], ["commercial_status", "=", "pending"]],
+                domain: [["commercial_status", "=", "pending"]],
             },
             pending_approvals: {
                 name: "Pending Order Approvals",

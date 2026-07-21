@@ -26,6 +26,9 @@ class SaleOrderDashboard(models.Model):
             ("company_id", "=", company.id),
         ]
         customer_domain = [("customer_rank", ">", 0)] + customer_company_domain
+        pending_customer_domain = [
+            ("commercial_status", "=", "pending")
+        ] + customer_company_domain
         open_order_domain = company_domain + [("state", "in", ("draft", "sent"))]
         confirmed_domain = company_domain + [
             ("state", "in", ("sale", "done")),
@@ -75,7 +78,7 @@ class SaleOrderDashboard(models.Model):
             "month_start": fields.Datetime.to_string(month_start),
             "attention": {
                 "pending_customers": partners.search_count(
-                    customer_domain + [("commercial_status", "=", "pending")]
+                    pending_customer_domain
                 ),
                 "pending_approvals": approvals.search_count(
                     company_domain + [("state", "=", "pending")]

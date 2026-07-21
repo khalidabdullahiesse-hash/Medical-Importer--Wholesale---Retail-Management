@@ -2,6 +2,15 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
+COMMERCIAL_APPROVAL_TYPES = {
+    "discount",
+    "margin",
+    "credit",
+    "high_value",
+    "short_expiry",
+}
+
+
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
@@ -13,6 +22,7 @@ class SaleOrder(models.Model):
     commercial_approval_state = fields.Selection(
         [
             ("not_required", "Not Required"),
+            ("required", "Required"),
             ("pending", "Pending Approval"),
             ("approved", "Approved"),
             ("rejected", "Rejected"),
@@ -221,8 +231,15 @@ class SaleOrder(models.Model):
                 continue
             if not order.approval_request_reason:
                 raise ValidationError(self.env._("Enter an approval request reason."))
-            order.approval_ids.filtered(lambda a: a.state == "pending").write(
-                {"state": "cancelled"}
+            previous = order.approval_ids.filtered(
+                lambda approval: approval.is_current
+                and approval.approval_type in COMMERCIAL_APPROVAL_TYPES
+            )
+            previous.filtered(lambda approval: approval.state == "pending").write(
+                {"state": "cancelled", "is_current": False}
+            )
+            previous.filtered(lambda approval: approval.state != "cancelled").write(
+                {"is_current": False}
             )
             values = {
                 "discount": (
@@ -269,10 +286,16 @@ class SaleOrder(models.Model):
         for order in self:
             if not order.fefo_override_reason:
                 raise ValidationError(self.env._("Enter the FEFO override reason."))
-            order.approval_ids.filtered(
+            previous = order.approval_ids.filtered(
                 lambda approval: approval.approval_type == "fefo_override"
-                and approval.state == "pending"
-            ).write({"state": "cancelled"})
+                and approval.is_current
+            )
+            previous.filtered(lambda approval: approval.state == "pending").write(
+                {"state": "cancelled", "is_current": False}
+            )
+            previous.filtered(lambda approval: approval.state != "cancelled").write(
+                {"is_current": False}
+            )
             self.env["medical.sale.approval"].create(
                 {
                     "order_id": order.id,
@@ -285,7 +308,12 @@ class SaleOrder(models.Model):
 
     def _refresh_commercial_approval_state(self):
         for order in self:
-            current = order.approval_ids.filtered(lambda a: a.state != "cancelled")
+            current = order.approval_ids.filtered(
+                lambda approval: approval.is_current
+                and approval.approval_type
+                in COMMERCIAL_APPROVAL_TYPES | {"fefo_override"}
+                and approval.state != "cancelled"
+            )
             if any(approval.state == "rejected" for approval in current):
                 order.commercial_approval_state = "rejected"
             elif current and all(approval.state == "approved" for approval in current):
@@ -293,7 +321,9 @@ class SaleOrder(models.Model):
             elif current:
                 order.commercial_approval_state = "pending"
             else:
-                order.commercial_approval_state = "not_required"
+                order.commercial_approval_state = (
+                    "required" if order._required_approval_types() else "not_required"
+                )
 
     def _expire_commercial_approval(self):
         self.filtered(
@@ -301,6 +331,25 @@ class SaleOrder(models.Model):
         ).with_context(skip_medical_approval_expiry=True).write(
             {"commercial_approval_state": "expired"}
         )
+
+    def _sync_required_approval_state(self):
+        """Show that detected controls require submission before they are pending."""
+        for order in self:
+            required = bool(order._required_approval_types())
+            if required and order.commercial_approval_state in (False, "not_required"):
+                order.with_context(skip_medical_approval_sync=True).write(
+                    {"commercial_approval_state": "required"}
+                )
+            elif not required and order.commercial_approval_state == "required":
+                order.with_context(skip_medical_approval_sync=True).write(
+                    {"commercial_approval_state": "not_required"}
+                )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        orders = super().create(vals_list)
+        orders._sync_required_approval_state()
+        return orders
 
     def write(self, vals):
         sensitive_fields = {
@@ -315,6 +364,8 @@ class SaleOrder(models.Model):
             and not self.env.context.get("skip_medical_approval_expiry")
         ):
             self._expire_commercial_approval()
+        if not self.env.context.get("skip_medical_approval_sync"):
+            self._sync_required_approval_state()
         return result
 
     def action_view_commercial_approvals(self):
@@ -499,7 +550,9 @@ class SaleOrderLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
-        lines.mapped("order_id")._expire_commercial_approval()
+        orders = lines.mapped("order_id")
+        orders._expire_commercial_approval()
+        orders._sync_required_approval_state()
         return lines
 
     def write(self, vals):
@@ -507,10 +560,12 @@ class SaleOrderLine(models.Model):
         result = super().write(vals)
         if {"product_id", "product_uom_qty", "product_uom_id", "price_unit", "discount"}.intersection(vals):
             orders._expire_commercial_approval()
+            orders._sync_required_approval_state()
         return result
 
     def unlink(self):
         orders = self.mapped("order_id")
         result = super().unlink()
         orders._expire_commercial_approval()
+        orders._sync_required_approval_state()
         return result

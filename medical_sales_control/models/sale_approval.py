@@ -40,6 +40,14 @@ class MedicalSaleApproval(models.Model):
         index=True,
         tracking=True,
     )
+    is_current = fields.Boolean(
+        string="Current Decision",
+        default=True,
+        required=True,
+        index=True,
+        copy=False,
+        help="Only current order-level decisions determine the Sales order approval status.",
+    )
     request_date = fields.Datetime(default=fields.Datetime.now, readonly=True)
     requested_by_id = fields.Many2one(
         "res.users", default=lambda self: self.env.user, readonly=True

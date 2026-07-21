@@ -12,7 +12,7 @@
         <field name="res_model">res.partner</field>
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="medical_sales_control.res_partner_medical_customer_approval_list"/>
-        <field name="domain">[('customer_rank', '&gt;', 0), ('commercial_status', '=', 'pending')]</field>
+        <field name="domain">[('commercial_status', '=', 'pending')]</field>
     </record>
     <record id="action_medical_sales_pending_approvals" model="ir.actions.act_window">
         <field name="name">Pending Sales Approvals</field>

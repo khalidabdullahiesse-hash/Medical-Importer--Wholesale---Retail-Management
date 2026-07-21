@@ -1,5 +1,8 @@
+from collections import defaultdict
+
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
+from odoo.tools.float_utils import float_compare
 
 
 class MedicalSaleReturn(models.Model):
@@ -59,12 +62,63 @@ class MedicalSaleReturn(models.Model):
                 ) or "New"
         return super().create(vals_list)
 
+    def _check_completed_delivery(self):
+        """Ensure the return is tied to a real completed delivery for its order."""
+        for record in self:
+            picking = record.original_picking_id
+            if (
+                not picking
+                or picking.state != "done"
+                or picking.picking_type_code != "outgoing"
+                or picking not in record.order_id.picking_ids
+            ):
+                raise ValidationError(
+                    self.env._(
+                        "Select a completed customer delivery from this Sales order before processing the return."
+                    )
+                )
+
+    def _check_return_quantities(self):
+        """Reject products, lots, or quantities not present on the delivery."""
+        for record in self:
+            delivered = defaultdict(float)
+            for move_line in record.original_picking_id.move_line_ids.filtered(
+                lambda line: line.quantity > 0
+            ):
+                quantity = move_line.product_uom_id._compute_quantity(
+                    move_line.quantity, move_line.product_id.uom_id
+                )
+                delivered[(move_line.product_id.id, move_line.lot_id.id)] += quantity
+
+            requested = defaultdict(float)
+            for line in record.line_ids:
+                key = (line.product_id.id, line.lot_id.id)
+                requested[key] += line.quantity
+                if float_compare(
+                    requested[key],
+                    delivered[key],
+                    precision_rounding=line.product_uom_id.rounding,
+                ) > 0:
+                    raise ValidationError(
+                        self.env._(
+                            "Return quantity for %(product)s, lot %(lot)s exceeds the quantity on delivery %(delivery)s.",
+                            product=line.product_id.display_name,
+                            lot=line.lot_id.name,
+                            delivery=record.original_picking_id.name,
+                        )
+                    )
+
+    def _check_return_eligibility(self):
+        self._check_completed_delivery()
+        self._check_return_quantities()
+
     def action_submit(self):
         for record in self:
             if record.state != "draft":
                 raise ValidationError(self.env._("Only draft returns can be submitted."))
             if not record.line_ids:
                 raise ValidationError(self.env._("Add at least one return line."))
+            record._check_return_eligibility()
             approval = self.env["medical.sale.approval"].create(
                 {
                     "order_id": record.order_id.id,
@@ -84,6 +138,7 @@ class MedicalSaleReturn(models.Model):
         for record in self:
             if record.state != "pending":
                 raise ValidationError(self.env._("Only pending returns can be approved."))
+            record._check_return_eligibility()
             record.approval_id.action_approve()
             record.write(
                 {
@@ -108,6 +163,7 @@ class MedicalSaleReturn(models.Model):
         for record in self:
             if record.state != "approved":
                 raise ValidationError(self.env._("The return must be approved before receipt."))
+            record._check_return_eligibility()
             quarantine = record.warehouse_id.wh_qc_stock_loc_id
             if not quarantine:
                 raise ValidationError(self.env._("Configure the warehouse quarantine location."))
@@ -150,6 +206,10 @@ class MedicalSaleReturn(models.Model):
                 )
                 line.lot_id.quality_status = "quarantine"
             picking.with_context(skip_immediate=True, skip_backorder=True).button_validate()
+            if picking.state != "done":
+                raise ValidationError(
+                    self.env._("The quarantine receipt was not completed; the return remains approved.")
+                )
             record.write({"return_picking_id": picking.id, "state": "received"})
         return True
 
