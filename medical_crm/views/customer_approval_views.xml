@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="medical_customer_approval_list" model="ir.ui.view">
+        <field name="name">medical.customer.approval.list</field>
+        <field name="model">medical.customer.approval</field>
+        <field name="arch" type="xml">
+            <list string="Customer Approvals"
+                  decoration-warning="state in ['sales_review', 'compliance_review', 'finance_review', 'executive_review']"
+                  decoration-success="state == 'approved'"
+                  decoration-danger="state == 'rejected'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="lead_id" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="requested_risk_category" widget="badge"/>
+                <field name="requested_credit_limit"/>
+                <field name="submitted_by_id"/>
+                <field name="submitted_date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="medical_customer_approval_search" model="ir.ui.view">
+        <field name="name">medical.customer.approval.search</field>
+        <field name="model">medical.customer.approval</field>
+        <field name="arch" type="xml">
+            <search string="Customer Approvals">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="submitted_by_id"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ['sales_review', 'compliance_review', 'finance_review', 'executive_review'])]"/>
+                <filter name="sales_review" string="Sales Review" domain="[('state', '=', 'sales_review')]"/>
+                <filter name="compliance_review" string="Compliance Review" domain="[('state', '=', 'compliance_review')]"/>
+                <filter name="finance_review" string="Finance Review" domain="[('state', '=', 'finance_review')]"/>
+                <filter name="executive_review" string="Executive Review" domain="[('state', '=', 'executive_review')]"/>
+                <separator/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <group colspan="16">
+                    <filter name="group_state" string="Stage" context="{'group_by': 'state'}"/>
+                    <filter name="group_salesperson" string="Submitter" context="{'group_by': 'submitted_by_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="medical_customer_approval_form" model="ir.ui.view">
+        <field name="name">medical.customer.approval.form</field>
+        <field name="model">medical.customer.approval</field>
+        <field name="arch" type="xml">
+            <form string="Customer Approval">
+                <header>
+                    <button name="action_sales_approve" type="object" string="Approve Sales Review" class="btn-primary"
+                            groups="medical_crm.group_medical_crm_sales_manager" invisible="state != 'sales_review'"/>
+                    <button name="action_compliance_approve" type="object" string="Approve Compliance" class="btn-primary"
+                            groups="medical_crm.group_medical_crm_compliance_reviewer" invisible="state != 'compliance_review'"/>
+                    <button name="action_finance_approve" type="object" string="Approve Finance" class="btn-primary"
+                            groups="medical_crm.group_medical_crm_finance_approver" invisible="state != 'finance_review'"/>
+                    <button name="action_executive_approve" type="object" string="Final Approval" class="btn-primary"
+                            groups="medical_crm.group_medical_crm_executive_approver" invisible="state != 'executive_review'"/>
+                    <button name="action_reject" type="object" string="Reject" class="btn-secondary"
+                            groups="medical_crm.group_medical_crm_sales_manager,medical_crm.group_medical_crm_compliance_reviewer,medical_crm.group_medical_crm_finance_approver,medical_crm.group_medical_crm_executive_approver"
+                            invisible="state not in ['sales_review', 'compliance_review', 'finance_review', 'executive_review']"/>
+                    <button name="action_cancel" type="object" string="Cancel" class="btn-secondary"
+                            groups="medical_crm.group_medical_crm_sales_manager"
+                            invisible="state not in ['sales_review', 'compliance_review', 'finance_review', 'executive_review']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="sales_review,compliance_review,finance_review,executive_review,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Request">
+                            <field name="partner_id" readonly="state != 'sales_review'"/>
+                            <field name="lead_id" readonly="1"/>
+                            <field name="submission_reason" readonly="state != 'sales_review'"/>
+                            <field name="submitted_by_id" readonly="1"/>
+                            <field name="submitted_date" readonly="1"/>
+                        </group>
+                        <group string="Requested Commercial Policy">
+                            <field name="requested_risk_category" readonly="state not in ['sales_review', 'finance_review']"/>
+                            <field name="requested_credit_limit" readonly="state not in ['sales_review', 'finance_review']"/>
+                            <field name="requested_payment_term_id" readonly="state not in ['sales_review', 'finance_review']"/>
+                            <field name="requested_pricelist_id" readonly="state not in ['sales_review', 'finance_review']"/>
+                            <field name="requires_executive_approval" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Review History" name="review_history">
+                            <group>
+                                <group string="Sales and Compliance">
+                                    <field name="sales_approved_by_id"/>
+                                    <field name="sales_approved_date"/>
+                                    <field name="compliance_approved_by_id"/>
+                                    <field name="compliance_approved_date"/>
+                                </group>
+                                <group string="Finance and Executive">
+                                    <field name="finance_approved_by_id"/>
+                                    <field name="finance_approved_date"/>
+                                    <field name="executive_approved_by_id"/>
+                                    <field name="executive_approved_date"/>
+                                </group>
+                            </group>
+                            <group string="Decision">
+                                <field name="decision_note" placeholder="Required before rejection; optional for approval."/>
+                                <field name="decided_by_id" readonly="1"/>
+                                <field name="decision_date" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Supporting Documents" name="supporting_documents">
+                            <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_medical_customer_approval" model="ir.actions.act_window">
+        <field name="name">Customer Approvals</field>
+        <field name="res_model">medical.customer.approval</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="medical_customer_approval_search"/>
+        <field name="domain">[('is_current', '=', True)]</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+</odoo>

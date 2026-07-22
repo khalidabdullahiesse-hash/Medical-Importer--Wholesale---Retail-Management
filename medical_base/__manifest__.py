@@ -1,11 +1,11 @@
 {
     "name": "Medical Base",
     "summary": "Medical product, manufacturer, and import data foundation",
-    "version": "19.0.1.0.1",
+    "version": "19.0.1.1.0",
     "category": "Inventory/Inventory",
     "license": "LGPL-3",
     "author": "Medical Importer",
-    "depends": ["product", "stock", "purchase", "account", "contacts", "web", "mail"],
+    "depends": ["product", "stock", "purchase", "purchase_stock", "account", "contacts", "web", "mail"],
     "data": [
         "data/kenya_defaults.xml",
         "data/medical_sequences.xml",

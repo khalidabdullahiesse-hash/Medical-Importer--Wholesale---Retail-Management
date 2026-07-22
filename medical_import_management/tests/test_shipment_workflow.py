@@ -83,6 +83,13 @@ class TestShipmentWorkflow(TransactionCase):
         return invoice
 
     def _create_shipment(self, order=None, state="draft", picking=None):
+        if order and order.import_shipment_ids:
+            shipment = order.import_shipment_ids[:1]
+            values = {"state": state}
+            if picking is not None:
+                values["picking_id"] = picking.id
+            shipment.write(values)
+            return shipment
         values = {
             "supplier_id": (order.partner_id if order else self.supplier).id,
             "state": state,
@@ -112,9 +119,10 @@ class TestShipmentWorkflow(TransactionCase):
         for move in picking.move_ids:
             move[quantity_field] = move.product_uom_qty
 
-    def test_paid_bill_creates_draft_shipment_with_po_and_existing_receipt(self):
+    def test_paid_bill_reuses_confirmation_shipment(self):
         order = self._create_purchase_order()
         receipt = self._receipt(order)
+        confirmation_shipment = order.import_shipment_ids
         bill = self._create_invoice(order)
 
         bill.write({"payment_state": "paid"})
@@ -123,6 +131,7 @@ class TestShipmentWorkflow(TransactionCase):
         )
 
         self.assertEqual(len(shipment), 1)
+        self.assertEqual(shipment, confirmation_shipment)
         self.assertEqual(shipment.state, "draft")
         self.assertEqual(shipment.purchase_id, order)
         self.assertEqual(shipment.picking_id, receipt)
@@ -134,7 +143,7 @@ class TestShipmentWorkflow(TransactionCase):
             )
         )
 
-    def test_register_payment_opens_created_shipment_form(self):
+    def test_register_payment_opens_existing_shipment_form(self):
         order = self._create_purchase_order()
         bill = self._create_invoice(order)
         wizard = self.env["account.payment.register"].with_context(
@@ -154,16 +163,17 @@ class TestShipmentWorkflow(TransactionCase):
         self.assertEqual(action["res_id"], shipment.id)
         self.assertEqual(action["target"], "current")
 
-    def test_partial_payment_does_not_create_shipment(self):
+    def test_partial_payment_does_not_duplicate_shipment(self):
         order = self._create_purchase_order()
         bill = self._create_invoice(order)
 
         bill.write({"payment_state": "partial"})
 
-        self.assertFalse(
-            self.env["medical.import.shipment"].search(
+        self.assertEqual(
+            self.env["medical.import.shipment"].search_count(
                 [("purchase_id", "=", order.id)]
-            )
+            ),
+            1,
         )
 
     def test_reconfirming_payment_does_not_duplicate_shipment(self):
@@ -187,10 +197,11 @@ class TestShipmentWorkflow(TransactionCase):
         second_bill = self._create_invoice(order, quantity=6.0)
 
         first_bill.write({"payment_state": "partial"})
-        self.assertFalse(
-            self.env["medical.import.shipment"].search(
+        self.assertEqual(
+            self.env["medical.import.shipment"].search_count(
                 [("purchase_id", "=", order.id)]
-            )
+            ),
+            1,
         )
         second_bill.write({"payment_state": "in_payment"})
         first_bill.write({"payment_state": "paid"})
@@ -202,16 +213,17 @@ class TestShipmentWorkflow(TransactionCase):
             1,
         )
 
-    def test_non_vendor_bill_move_types_do_not_create_shipment(self):
+    def test_non_vendor_bill_move_types_do_not_duplicate_shipment(self):
         for move_type in ("out_invoice", "in_refund"):
             with self.subTest(move_type=move_type):
                 order = self._create_purchase_order()
                 invoice = self._create_invoice(order, move_type=move_type)
                 invoice.write({"payment_state": "paid"})
-                self.assertFalse(
-                    self.env["medical.import.shipment"].search(
+                self.assertEqual(
+                    self.env["medical.import.shipment"].search_count(
                         [("purchase_id", "=", order.id)]
-                    )
+                    ),
+                    1,
                 )
 
     def test_next_stage_advances_one_step_and_released_requires_close(self):
@@ -240,14 +252,7 @@ class TestShipmentWorkflow(TransactionCase):
     def test_selecting_purchase_auto_links_its_existing_receipt(self):
         order = self._create_purchase_order()
         receipt = self._receipt(order)
-
-        shipment = self.env["medical.import.shipment"].create(
-            {
-                "supplier_id": order.partner_id.id,
-                "purchase_id": order.id,
-                "state": "draft",
-            }
-        )
+        shipment = order.import_shipment_ids
 
         self.assertIn(order, shipment.purchase_order_ids)
         self.assertEqual(shipment.picking_id, receipt)
@@ -392,6 +397,7 @@ class TestShipmentWorkflow(TransactionCase):
     def test_single_legacy_purchase_tag_auto_links_purchase_and_receipt(self):
         order = self._create_purchase_order()
         receipt = self._receipt(order)
+        order.import_shipment_ids.unlink()
 
         shipment = self.env["medical.import.shipment"].create(
             {
@@ -424,7 +430,7 @@ class TestShipmentWorkflow(TransactionCase):
             self._quantity_at(receipt.location_dest_id), before_quantity
         )
 
-    def test_medical_receipt_is_locked_before_payment_creates_shipment(self):
+    def test_medical_receipt_is_locked_until_shipment_is_released(self):
         medical_import = self.env["medical.import"].create(
             {"name": "LOCKED-BEFORE-PAYMENT", "supplier_id": self.supplier.id}
         )
@@ -433,7 +439,7 @@ class TestShipmentWorkflow(TransactionCase):
         receipt = self._receipt(order)
         self._set_full_done_quantity(receipt)
 
-        with self.assertRaisesRegex(UserError, "locked until the vendor bill"):
+        with self.assertRaisesRegex(UserError, "controlled by import shipment"):
             receipt.with_context(
                 skip_immediate=True, skip_backorder=True
             ).button_validate()
@@ -466,6 +472,7 @@ class TestShipmentWorkflow(TransactionCase):
     def test_closing_already_done_picking_is_idempotent(self):
         order = self._create_purchase_order()
         receipt = self._receipt(order)
+        order.import_shipment_ids.unlink()
         self._set_full_done_quantity(receipt)
         receipt.with_context(skip_immediate=True, skip_backorder=True).button_validate()
         before_quantity = self._quantity_at(receipt.location_dest_id)
@@ -510,6 +517,7 @@ class TestShipmentWorkflow(TransactionCase):
     def test_manual_shipment_without_po_closes_when_picking_is_linked(self):
         order = self._create_purchase_order()
         receipt = self._receipt(order)
+        order.import_shipment_ids.unlink()
         shipment = self._create_shipment(state="released", picking=receipt)
 
         shipment.action_close_shipment()

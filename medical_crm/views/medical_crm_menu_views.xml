@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_medical_customer_approvals"
+              name="Customer Approvals"
+              parent="crm.crm_menu_sales"
+              action="action_medical_customer_approval"
+              sequence="6"
+              groups="medical_crm.group_medical_crm_user"/>
+    <menuitem id="menu_medical_sales_territories"
+              name="Sales Territories"
+              parent="crm.crm_menu_config"
+              action="action_medical_sales_territory"
+              sequence="20"
+              groups="medical_crm.group_medical_crm_sales_manager"/>
+</odoo>
+

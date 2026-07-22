@@ -37,8 +37,8 @@ class StockPicking(models.Model):
                 if picking.purchase_id.medical_import_id:
                     raise UserError(
                         _(
-                            "This medical receipt is locked until the vendor bill "
-                            "is paid and its import shipment is created."
+                            "This medical receipt is locked until its import shipment "
+                            "is linked and released."
                         )
                     )
         return super().button_validate()

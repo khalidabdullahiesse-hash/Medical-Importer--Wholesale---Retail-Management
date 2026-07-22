@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_medical_crm_user" model="res.groups">
+        <field name="name">Medical CRM User</field>
+        <field name="implied_ids" eval="[(4, ref('sales_team.group_sale_salesman')), (4, ref('medical_sales_control.group_medical_sales_user'))]"/>
+    </record>
+    <record id="group_medical_crm_sales_manager" model="res.groups">
+        <field name="name">Medical CRM Sales Manager</field>
+        <field name="implied_ids" eval="[(4, ref('medical_crm.group_medical_crm_user')), (4, ref('sales_team.group_sale_manager')), (4, ref('medical_sales_control.group_medical_sales_customer_approver'))]"/>
+    </record>
+    <record id="group_medical_crm_compliance_reviewer" model="res.groups">
+        <field name="name">Medical CRM Compliance Reviewer</field>
+        <field name="implied_ids" eval="[(4, ref('medical_crm.group_medical_crm_user')), (4, ref('medical_sales_control.group_medical_sales_customer_approver'))]"/>
+    </record>
+    <record id="group_medical_crm_finance_approver" model="res.groups">
+        <field name="name">Medical CRM Finance Approver</field>
+        <field name="implied_ids" eval="[(4, ref('medical_crm.group_medical_crm_user')), (4, ref('medical_sales_control.group_medical_sales_customer_approver'))]"/>
+    </record>
+    <record id="group_medical_crm_executive_approver" model="res.groups">
+        <field name="name">Medical CRM Executive Approver</field>
+        <field name="implied_ids" eval="[(4, ref('medical_crm.group_medical_crm_user')), (4, ref('medical_sales_control.group_medical_sales_customer_approver'))]"/>
+    </record>
+
+    <record id="medical_customer_approval_company_rule" model="ir.rule">
+        <field name="name">Medical customer approvals by company</field>
+        <field name="model_id" ref="model_medical_customer_approval"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="medical_sales_territory_company_rule" model="ir.rule">
+        <field name="name">Medical sales territories by company</field>
+        <field name="model_id" ref="model_medical_sales_territory"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
+

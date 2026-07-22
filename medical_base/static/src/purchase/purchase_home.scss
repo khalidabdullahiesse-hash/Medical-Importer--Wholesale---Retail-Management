@@ -1,128 +1,99 @@
 .o_medical_purchase_home {
-    --purchase-text: #1f2937;
-    position: relative;
-    min-height: 100%;
-    overflow: auto;
-    background: #f3f4f6;
-    color: var(--purchase-text);
+    background: var(--o-view-background-color, #f8f9fa);
 
-    &__wash {
-        position: fixed;
-        inset: 46px 0 auto;
-        height: clamp(110px, 13vw, 175px);
-        background: #fff;
-        clip-path: polygon(0 0, 100% 0, 100% 28%, 0 100%);
-        pointer-events: none;
+    .o_purchase_kpi_card,
+    .o_purchase_summary_row,
+    .o_purchase_panel {
+        background: var(--o-view-background-color, #fff);
+        border: 1px solid var(--border-color, #dee2e6);
+        border-radius: 0.75rem;
     }
 
-    &__content {
-        position: relative;
-        z-index: 1;
-        width: calc(100% - 48px);
-        max-width: 1160px;
-        margin: 0 auto;
-        padding: 54px 0 48px;
+    button.o_purchase_kpi_card,
+    button.o_purchase_summary_row,
+    button.o_purchase_metric_line {
+        color: inherit;
+        cursor: pointer;
+        transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--o-brand-primary, #714b67);
+            box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.08);
+            transform: translateY(-1px);
+        }
     }
 
-    &__header {
-        margin-bottom: 40px;
-        text-align: center;
-        h1 { margin: 0; font-size: 30px; font-weight: 700; }
-        p { margin: 7px 0 0; color: #6b7280; font-size: 14px; }
+    .o_purchase_kpi_card {
+        min-height: 9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 1.25rem;
+
+        &.o_attention {
+            border-left: 0.3rem solid var(--o-brand-primary, #714b67);
+        }
     }
 
-    &__sections {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px 22px;
+    .o_kpi_icon {
+        width: 2.25rem;
+        height: 2.25rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.65rem;
+        color: var(--o-brand-primary, #714b67);
+        background: rgba(113, 75, 103, 0.1);
+
+        &.o_positive { color: #198754; background: rgba(25, 135, 84, 0.1); }
+        &.o_warning { color: #a15c00; background: rgba(255, 193, 7, 0.16); }
+        &.o_danger { color: #dc3545; background: rgba(220, 53, 69, 0.1); }
     }
 
-    &__section {
-        padding: 22px 24px 24px;
-        border: 1px solid rgba(31, 41, 55, 0.06);
-        border-radius: 18px;
-        background: rgba(255, 255, 255, 0.58);
-        box-shadow: 0 8px 28px rgba(31, 41, 55, 0.045);
-    }
+    .o_kpi_value { margin-top: auto; font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+    .o_kpi_money { font-size: clamp(1.25rem, 2vw, 1.75rem); overflow-wrap: anywhere; }
+    .o_kpi_label { color: var(--o-main-text-color, #495057); }
 
-    &__section h2 {
-        margin: 0 0 20px;
-        color: #111827;
-        font-size: 18px;
-        font-weight: 700;
+    .o_purchase_summary_row {
+        min-height: 4.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
         text-align: left;
     }
 
-    &__grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, 112px);
-        gap: 20px 12px;
-        align-items: start;
-        justify-content: center;
-    }
+    .o_purchase_panel { overflow: hidden; }
 
-    &__item {
+    .o_purchase_metric_line {
+        min-height: 3.75rem;
         display: flex;
-        width: 112px;
-        min-width: 0;
-        flex-direction: column;
         align-items: center;
-        color: var(--purchase-text);
-        text-align: center;
-        text-decoration: none;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 1.1rem;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--border-color, #dee2e6);
+        text-align: left;
 
-        &:focus-visible {
-            color: var(--purchase-text);
-            text-decoration: none;
-
-            .o_medical_purchase_home__icon_box {
-                transform: translateY(-4px);
-                box-shadow: 0 12px 24px rgba(31, 41, 55, 0.14);
-            }
-        }
+        &:last-child { border-bottom: 0; }
+        &.o_overdue strong { color: var(--danger, #dc3545); }
     }
 
-    &__icon_box {
-        display: grid;
-        width: 88px;
-        height: 88px;
-        place-items: center;
-        border: 1px solid rgba(142, 75, 125, 0.08);
-        border-radius: 14px;
-        background: #fff;
-        box-shadow: 0 6px 16px rgba(31, 41, 55, 0.08);
-        color: #8e4b7d;
-        transition: transform 160ms ease, box-shadow 160ms ease;
-
-        &:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 24px rgba(31, 41, 55, 0.14);
-        }
-
-        .fa { font-size: 39px; }
-    }
-
-    &__label { max-width: 124px; margin-top: 11px; font-size: 13px; font-weight: 600; line-height: 1.3; }
-    &__empty { display: grid; min-height: 200px; place-items: center; align-content: center; gap: 12px; color: #7b8492; }
+    .o_dashboard_purchase_row { cursor: pointer; }
+    .o_purchase_purchase,
+    .o_purchase_done { color: #0f5132; background: #d1e7dd; }
+    .o_purchase_sent { color: #084298; background: #cfe2ff; }
+    .o_purchase_draft { color: #41464b; background: #e2e3e5; }
+    .o_purchase_cancel { color: #842029; background: #f8d7da; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 575.98px) {
     .o_medical_purchase_home {
-        &__sections { grid-template-columns: 1fr; gap: 18px; }
-        &__grid { grid-template-columns: repeat(auto-fit, 112px); }
-    }
-}
-
-@media (max-width: 600px) {
-    .o_medical_purchase_home {
-        &__content { width: calc(100% - 28px); padding-top: 28px; }
-        &__header { margin-bottom: 32px; }
-        &__header h1 { font-size: 24px; }
-        &__section { padding: 18px 14px 20px; border-radius: 14px; }
-        &__section h2 { margin-bottom: 18px; font-size: 17px; text-align: center; }
-        &__grid { grid-template-columns: repeat(3, 94px); gap: 28px 8px; }
-        &__item { width: 94px; }
-        &__icon_box { width: 82px; height: 82px; .fa { font-size: 36px; } }
-        &__label { max-width: 100px; font-size: 13px; }
+        .o_purchase_kpi_card { min-height: 7.75rem; }
+        .o_purchase_panel table { min-width: 760px; }
     }
 }

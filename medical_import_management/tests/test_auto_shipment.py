@@ -5,7 +5,7 @@ from odoo.tests.common import TransactionCase
 
 @tagged("post_install", "-at_install", "medical_import_management")
 class TestAutomaticImportShipment(TransactionCase):
-    def test_confirmation_waits_for_vendor_bill_payment(self):
+    def test_confirmation_creates_import_shipment(self):
         supplier = self.env["res.partner"].create(
             {"name": "Automatic Shipment Supplier", "supplier_rank": 1}
         )
@@ -38,9 +38,19 @@ class TestAutomaticImportShipment(TransactionCase):
 
         order.button_confirm()
 
-        self.assertFalse(order.import_shipment_ids)
+        shipment = order.import_shipment_ids
+        receipt = order.picking_ids.filtered(
+            lambda picking: picking.picking_type_code == "incoming"
+        )[:1]
+        self.assertEqual(len(shipment), 1)
+        self.assertEqual(shipment.state, "draft")
+        self.assertEqual(shipment.purchase_id, order)
+        self.assertEqual(shipment.picking_id, receipt)
+        self.assertEqual(shipment.line_ids.product_id, order.order_line.product_id)
+        self.assertEqual(shipment.line_ids.mapped("quantity"), [2.0, 3.0])
+        self.assertEqual(shipment.line_ids.mapped("unit_price"), [10.0, 12.0])
 
-    def test_send_rfq_waits_for_vendor_bill_payment(self):
+    def test_send_rfq_does_not_create_import_shipment(self):
         supplier = self.env["res.partner"].create(
             {
                 "name": "RFQ Automatic Shipment Supplier",

@@ -32,6 +32,7 @@ services:
       - ./medical_import_approval_gate:/mnt/extra-addons/medical_import_approval_gate:ro
       - ./medical_expiry_management:/mnt/extra-addons/medical_expiry_management:ro
       - ./medical_sales_control:/mnt/extra-addons/medical_sales_control:ro
+      - ./medical_crm:/mnt/extra-addons/medical_crm:ro
       - ./medical_website:/mnt/extra-addons/medical_website:ro
       - ./third_party_addons/odoomates_accounting:/mnt/third-party-addons:ro
       - ./config/odoo.conf:/etc/odoo/odoo.conf:ro

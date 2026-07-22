@@ -1,36 +1,154 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="medical_base.MedicalOperationsHome">
-        <main class="o_medical_operations_home">
-            <div class="o_medical_operations_home__wash"/>
-            <section class="o_medical_operations_home__content" aria-label="Medical Operations menu">
-                <header class="o_medical_operations_home__header">
-                    <h1>Medical Operations</h1>
-                    <p>Import, compliance, cold-chain, and recall management</p>
-                </header>
+        <div class="o_medical_operations_home h-100 overflow-auto">
+            <div class="container-fluid p-3 p-lg-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 mb-1">Medical Operations Home</h1>
+                        <div class="text-muted" t-if="!state.loading">
+                            <t t-out="state.data.company_name"/> · <t t-out="state.data.date_label"/>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary" type="button" t-on-click="loadData">
+                            <i class="fa fa-refresh me-1"/> Refresh
+                        </button>
+                        <button class="btn btn-primary" type="button" t-on-click="createShipment">
+                            <i class="fa fa-plus me-1"/> New Shipment
+                        </button>
+                    </div>
+                </div>
 
-                <div t-if="sections.length" class="o_medical_operations_home__sections">
-                    <section t-foreach="sections" t-as="section" t-key="section.id"
-                        class="o_medical_operations_home__section">
-                        <h2 t-esc="section.name"/>
-                        <div class="o_medical_operations_home__grid">
-                            <a t-foreach="section.items" t-as="item" t-key="item.id"
-                                class="o_medical_operations_home__item"
-                                t-att-href="getMenuHref(item)"
-                                t-on-click.prevent="() => this.openMenu(item)">
-                                <span class="o_medical_operations_home__icon_box">
-                                    <i t-att-class="`fa ${getMenuIcon(item)}`" aria-hidden="true"/>
-                                </span>
-                                <span class="o_medical_operations_home__label" t-esc="item.name"/>
-                            </a>
+                <div t-if="state.loading" class="d-flex justify-content-center align-items-center py-5">
+                    <i class="fa fa-spinner fa-spin fa-2x text-primary"/>
+                </div>
+
+                <t t-else="">
+                    <section class="mb-4">
+                        <h2 class="h5 mb-3">Needs Attention</h2>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_operations_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('documents_expiring')">
+                                    <span class="o_operations_kpi_icon o_warning"><i class="fa fa-certificate"/></span>
+                                    <span class="o_operations_kpi_value" t-out="state.data.attention.documents_expiring"/>
+                                    <span class="o_operations_kpi_label">Documents Expiring Within 30 Days</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_operations_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('temperature_excursions')">
+                                    <span class="o_operations_kpi_icon o_danger"><i class="fa fa-thermometer-full"/></span>
+                                    <span class="o_operations_kpi_value" t-out="state.data.attention.temperature_excursions"/>
+                                    <span class="o_operations_kpi_label">Temperature Excursions</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_operations_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('open_recalls')">
+                                    <span class="o_operations_kpi_icon o_danger"><i class="fa fa-exclamation-triangle"/></span>
+                                    <span class="o_operations_kpi_value" t-out="state.data.attention.open_recalls"/>
+                                    <span class="o_operations_kpi_label">Open Product Recalls</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_operations_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue('overdue_arrivals')">
+                                    <span class="o_operations_kpi_icon o_warning"><i class="fa fa-clock-o"/></span>
+                                    <span class="o_operations_kpi_value" t-out="state.data.attention.overdue_arrivals"/>
+                                    <span class="o_operations_kpi_label">Overdue Arrivals</span>
+                                </button>
+                            </div>
                         </div>
                     </section>
-                </div>
-                <div t-else="" class="o_medical_operations_home__empty">
-                    <i class="fa fa-folder-open-o" aria-hidden="true"/>
-                    <span>No medical operations are available.</span>
-                </div>
-            </section>
-        </main>
+
+                    <section class="mb-4">
+                        <h2 class="h5 mb-3">Operations Overview</h2>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_operations_kpi_card w-100 text-start" t-on-click="() => this.openQueue('active_shipments')">
+                                    <span class="o_operations_kpi_icon o_positive"><i class="fa fa-ship"/></span>
+                                    <span class="o_operations_kpi_value" t-out="state.data.overview.active_shipments"/>
+                                    <span class="o_operations_kpi_label">Active Shipments</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_operations_kpi_card w-100 text-start" t-on-click="() => this.openQueue('in_transit')">
+                                    <span class="o_operations_kpi_icon o_positive"><i class="fa fa-plane"/></span>
+                                    <span class="o_operations_kpi_value" t-out="state.data.overview.in_transit"/>
+                                    <span class="o_operations_kpi_label">Shipments In Transit</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_operations_kpi_card w-100 text-start" t-on-click="() => this.openQueue('customs')">
+                                    <span class="o_operations_kpi_icon o_positive"><i class="fa fa-university"/></span>
+                                    <span class="o_operations_kpi_value" t-out="state.data.overview.in_customs"/>
+                                    <span class="o_operations_kpi_label">At Customs</span>
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <button type="button" class="o_operations_kpi_card w-100 text-start" t-on-click="() => this.openQueue('quarantine')">
+                                    <span class="o_operations_kpi_icon"><i class="fa fa-shield"/></span>
+                                    <span class="o_operations_kpi_value" t-out="state.data.overview.in_quarantine"/>
+                                    <span class="o_operations_kpi_label">Quality Quarantine</span>
+                                </button>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <button type="button" class="o_operations_summary_row w-100" t-on-click="() => this.openQueue('draft')"><span>Draft Shipments</span><strong t-out="state.data.workflow.draft"/></button>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <button type="button" class="o_operations_summary_row w-100" t-on-click="() => this.openQueue('released')"><span>Released Shipments</span><strong t-out="state.data.workflow.released"/></button>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <button type="button" class="o_operations_summary_row w-100" t-on-click="() => this.openQueue('closed')"><span>Completed Shipments</span><strong t-out="state.data.workflow.closed"/></button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="row g-4 mb-4">
+                        <section class="col-12 col-xl-6">
+                            <h2 class="h5 mb-3">Import Operations</h2>
+                            <div class="o_operations_panel">
+                                <button type="button" class="o_operations_metric_line w-100" t-on-click="() => this.openQueue('draft')"><span>Draft Shipments</span><strong t-out="state.data.workflow.draft"/></button>
+                                <button type="button" class="o_operations_metric_line w-100" t-on-click="() => this.openQueue('in_transit')"><span>In Transit</span><strong t-out="state.data.workflow.in_transit"/></button>
+                                <button type="button" class="o_operations_metric_line w-100" t-on-click="() => this.openQueue('customs')"><span>Customs Clearance</span><strong t-out="state.data.workflow.customs"/></button>
+                                <button type="button" class="o_operations_metric_line w-100" t-on-click="() => this.openQueue('quarantine')"><span>Quality Quarantine</span><strong t-out="state.data.workflow.quarantine"/></button>
+                                <button type="button" class="o_operations_metric_line w-100" t-on-click="() => this.openQueue('released')"><span>Released</span><strong t-out="state.data.workflow.released"/></button>
+                            </div>
+                        </section>
+                        <section class="col-12 col-xl-6">
+                            <h2 class="h5 mb-3">Quality &amp; Compliance</h2>
+                            <div class="o_operations_panel">
+                                <button type="button" class="o_operations_metric_line w-100" t-on-click="() => this.openQueue('documents_expiring')"><span>Expiring Compliance Documents</span><strong t-out="state.data.attention.documents_expiring"/></button>
+                                <button type="button" class="o_operations_metric_line o_overdue w-100" t-on-click="() => this.openQueue('temperature_excursions')"><span>Temperature Excursions</span><strong t-out="state.data.attention.temperature_excursions"/></button>
+                                <button type="button" class="o_operations_metric_line o_overdue w-100" t-on-click="() => this.openQueue('open_recalls')"><span>Open Product Recalls</span><strong t-out="state.data.attention.open_recalls"/></button>
+                                <button type="button" class="o_operations_metric_line o_overdue w-100" t-on-click="() => this.openQueue('overdue_arrivals')"><span>Overdue Arrivals</span><strong t-out="state.data.attention.overdue_arrivals"/></button>
+                                <button type="button" class="o_operations_metric_line w-100" t-on-click="() => this.openQueue('closed')"><span>Closed Shipments</span><strong t-out="state.data.workflow.closed"/></button>
+                            </div>
+                        </section>
+                    </div>
+
+                    <section>
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h2 class="h5 mb-0">Recent Shipments</h2>
+                            <button type="button" class="btn btn-link" t-on-click="() => this.openQueue('all_shipments')">View Shipments</button>
+                        </div>
+                        <div class="o_operations_panel table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead><tr><th>Shipment</th><th>Supplier</th><th>Expected Arrival</th><th>Handling</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="state.data.recent_shipments" t-as="shipment" t-key="shipment.id" class="o_operations_shipment_row" t-on-click="() => this.openShipment(shipment.id)">
+                                        <td><strong t-out="shipment.name"/></td>
+                                        <td t-out="shipment.supplier"/>
+                                        <td t-out="shipment.arrival"/>
+                                        <td><span t-if="shipment.cold_chain"><i class="fa fa-snowflake-o text-info me-1"/> Cold Chain</span><span t-else="">Standard</span></td>
+                                        <td><span t-attf-class="badge o_shipment_#{shipment.state_key}" t-out="shipment.state"/></td>
+                                    </tr>
+                                    <tr t-if="!state.data.recent_shipments.length"><td colspan="5" class="text-center text-muted py-4">No import shipments yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </t>
+            </div>
+        </div>
     </t>
 </templates>

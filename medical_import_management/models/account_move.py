@@ -1,13 +1,12 @@
-from odoo import _, models
+from odoo import models
 
 
 class AccountMove(models.Model):
     _inherit = "account.move"
 
     def _create_import_shipments_for_newly_paid_bills(self, previous_states=None):
-        """Create one shipment per PO when a vendor bill becomes paid."""
+        """Backfill shipments for legacy POs when a vendor bill becomes paid."""
         paid_states = {"paid", "in_payment"}
-        Shipment = self.env["medical.import.shipment"].sudo()
 
         for bill in self.filtered(
             lambda move: move.move_type == "in_invoice"
@@ -18,36 +17,7 @@ class AccountMove(models.Model):
             )
         ):
             purchase_orders = bill.invoice_line_ids.purchase_line_id.order_id
-            for purchase in purchase_orders:
-                existing = Shipment.search(
-                    [
-                        "|",
-                        ("purchase_id", "=", purchase.id),
-                        ("purchase_order_ids", "in", [purchase.id]),
-                    ],
-                    limit=1,
-                )
-                if existing:
-                    continue
-
-                picking = purchase.picking_ids[:1]
-                shipment = Shipment.create(
-                    {
-                        "supplier_id": purchase.partner_id.id,
-                        "purchase_id": purchase.id,
-                        "purchase_order_ids": [(4, purchase.id)],
-                        "picking_id": picking.id,
-                        "state": "draft",
-                    }
-                )
-                purchase.sudo().message_post(
-                    body=_(
-                        "Import shipment %s was created automatically after "
-                        "vendor bill %s was paid.",
-                        shipment.display_name,
-                        bill.display_name,
-                    )
-                )
+            purchase_orders._ensure_import_shipments()
 
     def write(self, vals):
         previous_states = (

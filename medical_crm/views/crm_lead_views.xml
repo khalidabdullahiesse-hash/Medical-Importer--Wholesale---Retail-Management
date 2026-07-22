@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_form_medical_crm" model="ir.ui.view">
+        <field name="name">crm.lead.form.medical.crm</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_set_won_rainbowman']" position="before">
+                <button name="action_create_medical_customer_onboarding" type="object" string="Create Customer Onboarding" class="btn-primary"
+                        invisible="type != 'opportunity' or partner_id or not active"/>
+                <button name="action_open_medical_customer_approval" type="object" string="Customer Approvals"
+                        invisible="not partner_id"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Medical Customer" name="medical_customer">
+                    <group>
+                        <group string="Classification">
+                            <field name="medical_customer_type"/>
+                            <field name="territory_id"/>
+                            <field name="tax_identification_number"/>
+                            <field name="trade_name"/>
+                            <field name="sub_city"/>
+                            <field name="onboarding_partner_status" readonly="1"/>
+                        </group>
+                        <group string="License / Permit">
+                            <field name="customer_license_type"/>
+                            <field name="customer_license_number"/>
+                            <field name="customer_license_authority"/>
+                            <field name="customer_license_expiry"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Commercial Potential">
+                            <field name="expected_monthly_demand"/>
+                            <field name="product_interest" placeholder="Products or therapeutic areas requested..."/>
+                        </group>
+                        <group string="Competitive Context">
+                            <field name="competitor_information" placeholder="Current supplier, competitor, or market context..."/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_list_medical_crm" model="ir.ui.view">
+        <field name="name">crm.lead.list.medical.crm</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="medical_customer_type" optional="show"/>
+                <field name="territory_id" optional="show"/>
+                <field name="onboarding_partner_status" widget="badge" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

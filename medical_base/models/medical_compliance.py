@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import api, fields, models
 
 
@@ -64,6 +66,84 @@ class MedicalImportShipment(models.Model):
     def action_release(self): self.write({"state": "released"})
     def action_close(self): self.write({"state": "closed"})
     def action_cancel(self): self.write({"state": "cancelled"})
+
+    @api.model
+    def get_medical_operations_dashboard(self):
+        """Return the small, actionable dataset used by Medical Operations home."""
+        today = fields.Date.context_today(self)
+        document_deadline = today + timedelta(days=30)
+
+        def shipment_count(domain):
+            return self.search_count(domain)
+
+        documents = self.env["medical.compliance.document"]
+        temperature_logs = self.env["medical.temperature.log"]
+        recalls = self.env["medical.recall"]
+
+        recent_shipments = self.search(
+            [("state", "!=", "cancelled")],
+            order="write_date desc, id desc",
+            limit=6,
+        )
+        state_labels = dict(self._fields["state"].selection)
+
+        return {
+            "company_name": self.env.company.display_name,
+            "date_label": today.strftime("%B %Y"),
+            "server_today": fields.Date.to_string(today),
+            "document_deadline": fields.Date.to_string(document_deadline),
+            "overview": {
+                "active_shipments": shipment_count(
+                    [("state", "in", ["draft", "in_transit", "customs", "quarantine", "released"])]
+                ),
+                "in_transit": shipment_count([("state", "=", "in_transit")]),
+                "in_customs": shipment_count([("state", "=", "customs")]),
+                "in_quarantine": shipment_count([("state", "=", "quarantine")]),
+            },
+            "attention": {
+                "documents_expiring": documents.search_count(
+                    [
+                        ("active", "=", True),
+                        ("expiry_date", ">=", today),
+                        ("expiry_date", "<=", document_deadline),
+                    ]
+                ),
+                "temperature_excursions": temperature_logs.search_count(
+                    [("excursion", "=", True)]
+                ),
+                "open_recalls": recalls.search_count(
+                    [("state", "in", ["draft", "notified", "recovering"])]
+                ),
+                "overdue_arrivals": shipment_count(
+                    [
+                        ("state", "in", ["draft", "in_transit", "customs"]),
+                        ("expected_arrival_date", "<", today),
+                    ]
+                ),
+            },
+            "workflow": {
+                "draft": shipment_count([("state", "=", "draft")]),
+                "in_transit": shipment_count([("state", "=", "in_transit")]),
+                "customs": shipment_count([("state", "=", "customs")]),
+                "quarantine": shipment_count([("state", "=", "quarantine")]),
+                "released": shipment_count([("state", "=", "released")]),
+                "closed": shipment_count([("state", "=", "closed")]),
+            },
+            "recent_shipments": [
+                {
+                    "id": shipment.id,
+                    "name": shipment.name,
+                    "supplier": shipment.supplier_id.display_name,
+                    "arrival": fields.Date.to_string(
+                        shipment.expected_arrival_date or shipment.arrival_date
+                    ) or "—",
+                    "cold_chain": shipment.cold_chain,
+                    "state": state_labels.get(shipment.state, shipment.state),
+                    "state_key": shipment.state,
+                }
+                for shipment in recent_shipments
+            ],
+        }
 
 
 class MedicalImportShipmentLine(models.Model):

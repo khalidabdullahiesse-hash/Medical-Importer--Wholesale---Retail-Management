@@ -1,0 +1,27 @@
+{
+    "name": "Medical CRM",
+    "summary": "Controlled pharmaceutical prospect and customer onboarding",
+    "version": "19.0.1.0.0",
+    "category": "Sales/CRM",
+    "license": "LGPL-3",
+    "author": "Medical Importer",
+    "depends": [
+        "crm",
+        "medical_sales_control",
+    ],
+    "data": [
+        "security/medical_crm_security.xml",
+        "security/ir.model.access.csv",
+        "data/medical_crm_sequence.xml",
+        "data/crm_stage_data.xml",
+        "data/medical_crm_cron.xml",
+        "views/medical_sales_territory_views.xml",
+        "views/customer_approval_views.xml",
+        "views/res_partner_views.xml",
+        "views/crm_lead_views.xml",
+        "views/medical_crm_menu_views.xml",
+    ],
+    "post_init_hook": "post_init_hook",
+    "installable": True,
+    "application": False,
+}

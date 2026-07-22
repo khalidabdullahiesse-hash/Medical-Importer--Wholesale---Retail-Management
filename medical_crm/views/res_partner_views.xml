@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_form_medical_crm" model="ir.ui.view">
+        <field name="name">res.partner.form.medical.crm</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="medical_sales_control.res_partner_form_medical_sales_control"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_approve_commercial_customer']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_reject_commercial_customer']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_customer_approvals" type="object" class="oe_stat_button" icon="fa-check-square-o" invisible="customer_approval_count == 0">
+                    <field name="customer_approval_count" widget="statinfo" string="Onboarding Approvals"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='sales_territory']" position="after">
+                <field name="territory_id" options="{'no_create_edit': True}"/>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']" position="after">
+                <page string="Customer Onboarding" name="medical_customer_onboarding">
+                    <group>
+                        <group string="Identity and Ownership">
+                            <field name="customer_code" readonly="1"/>
+                            <field name="name" string="Legal Name"/>
+                            <field name="trade_name"/>
+                            <field name="medical_partner_type" string="Customer Type"/>
+                            <field name="onboarding_source"/>
+                            <field name="crm_lead_id" readonly="1"/>
+                            <field name="user_id" string="Assigned Salesperson"/>
+                            <field name="territory_id"/>
+                        </group>
+                        <group string="Tax and License">
+                            <field name="tax_identification_number"/>
+                            <field name="customer_license_type"/>
+                            <field name="customer_license_number"/>
+                            <field name="customer_license_authority"/>
+                            <field name="customer_license_issue_date"/>
+                            <field name="customer_license_expiry"/>
+                            <field name="customer_license_attachment_ids" widget="many2many_binary"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Location">
+                            <field name="country_id"/>
+                            <field name="state_id" string="Region"/>
+                            <field name="city"/>
+                            <field name="sub_city"/>
+                        </group>
+                        <group string="Commercial Policy">
+                            <field name="property_payment_term_id"/>
+                            <field name="property_product_pricelist"/>
+                            <field name="payment_credit_limit"/>
+                            <field name="commercial_risk_category"/>
+                            <field name="current_customer_approval_id" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

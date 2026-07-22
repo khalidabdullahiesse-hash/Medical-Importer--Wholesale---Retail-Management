@@ -32,7 +32,8 @@ install automatically):
 2. Medical Import - Routed Medical Operations (recommended)
 3. Medical Expiry Management
 4. Medical Sales Control
-5. Odoo 19 Accounting Community (optional)
+5. Medical CRM
+6. Odoo 19 Accounting Community (optional)
 
 `medical_import_routing` and `medical_import_approval_gate` are alternative
 receipt-control approaches. Do not install them together. The routed approach
@@ -45,7 +46,7 @@ if the other approach is already installed.
 ```powershell
 git pull
 docker compose up --build -d
-docker compose run --rm odoo odoo -d medical_db -u medical_base,medical_import_management,medical_import_routing,medical_expiry_management,medical_sales_control --stop-after-init
+docker compose run --rm odoo odoo -d medical_db -u medical_base,medical_import_management,medical_import_routing,medical_expiry_management,medical_sales_control,medical_crm --stop-after-init
 docker compose up -d odoo
 ```
 
@@ -58,7 +59,7 @@ installers are intentionally excluded from Git.
 Use a disposable database name and restrict test tags to the custom modules:
 
 ```powershell
-docker compose run --rm odoo odoo -d medical_repo_routing_test -i medical_base,medical_import_management,medical_import_routing,medical_expiry_management,medical_sales_control --test-tags /medical_base,/medical_import_management,/medical_import_routing,/medical_expiry_management,/medical_sales_control --stop-after-init
+docker compose run --rm odoo odoo -d medical_repo_routing_test -i medical_base,medical_import_management,medical_import_routing,medical_expiry_management,medical_sales_control,medical_crm --test-tags /medical_base,/medical_import_management,/medical_import_routing,/medical_expiry_management,/medical_sales_control,/medical_crm --stop-after-init
 docker compose run --rm odoo odoo -d medical_repo_gate_test -i medical_base,medical_import_management,medical_import_approval_gate,medical_expiry_management --test-tags /medical_import_approval_gate --stop-after-init
 ```
 
