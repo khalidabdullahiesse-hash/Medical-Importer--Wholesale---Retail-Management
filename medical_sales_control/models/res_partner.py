@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
 
@@ -27,6 +27,7 @@ class ResPartner(models.Model):
     sales_channel = fields.Selection(
         [
             ("wholesale", "Wholesale"),
+            ("pharmacy", "Pharmacy"),
             ("retail", "Retail"),
             ("institutional", "Institutional"),
             ("government", "Government / NGO"),
@@ -49,6 +50,23 @@ class ResPartner(models.Model):
     )
     commercial_approved_date = fields.Datetime(readonly=True, copy=False)
 
+    def _assign_medical_channel_pricelist(self):
+        for partner in self:
+            if not partner.sales_channel:
+                continue
+            company = partner.company_id or self.env.company
+            pricelist = company._medical_pricelist_for_channel(partner.sales_channel)
+            if pricelist:
+                # This is a deterministic system assignment derived from the
+                # approved channel, not a manual commercial-term exception.
+                partner.with_context(
+                    skip_medical_crm_reapproval=True
+                ).property_product_pricelist = pricelist
+
+    @api.onchange("sales_channel")
+    def _onchange_medical_sales_channel(self):
+        self._assign_medical_channel_pricelist()
+
     def _ensure_commercial_approver(self):
         if not self.env.user.has_group(
             "medical_sales_control.group_medical_sales_customer_approver"
@@ -69,6 +87,7 @@ class ResPartner(models.Model):
                     "commercial_block_reason": False,
                 }
             )
+            partner._assign_medical_channel_pricelist()
         return True
 
     def action_approve_commercial_customer(self):

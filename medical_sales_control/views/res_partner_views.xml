@@ -20,6 +20,7 @@
                 <group string="Commercial Control">
                     <group>
                         <field name="sales_channel"/>
+                        <field name="property_product_pricelist"/>
                         <field name="sales_territory"/>
                         <field name="commercial_risk_category"/>
                         <field name="payment_credit_limit"/>

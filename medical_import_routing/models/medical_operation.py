@@ -80,6 +80,9 @@ class MedicalOperation(models.Model):
             if operation.state not in ("pending", "in_review"):
                 raise UserError(_("Only pending or in-review operations can be approved."))
             operation.write({"state": "approved", "reviewer_id": self.env.user.id})
+            lots = operation.picking_id.move_line_ids.lot_id
+            lots.write({"compliance_status": "approved"})
+            lots.action_release()
             next_picking = operation.picking_id._get_medical_stock_transfer()
             if not next_picking:
                 raise UserError(_("The Medical Operation to Stock transfer was not found."))
@@ -98,9 +101,9 @@ class MedicalOperation(models.Model):
             if not operation.compliance_notes:
                 raise UserError(_("Enter a rejection reason in Compliance Notes."))
             operation.write({"state": "rejected", "reviewer_id": self.env.user.id})
-            operation.picking_id.move_line_ids.lot_id.write(
-                {"compliance_status": "rejected"}
-            )
+            lots = operation.picking_id.move_line_ids.lot_id
+            lots.write({"compliance_status": "rejected"})
+            lots.action_reject()
             operation.message_post(
                 body=_("Medical operation rejected: %s", operation.compliance_notes)
             )

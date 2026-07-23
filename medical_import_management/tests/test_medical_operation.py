@@ -22,6 +22,14 @@ class TestMedicalOperation(MedicalTestCommon):
         self.assertEqual(operation.state, "approved")
         self.assertEqual(stock_picking.state, "done")
         self.assertEqual(operation.reviewer_id, self.reviewer)
+        self.assertEqual(
+            set(operation.picking_id.move_line_ids.lot_id.mapped("compliance_status")),
+            {"approved"},
+        )
+        self.assertEqual(
+            set(operation.picking_id.move_line_ids.lot_id.mapped("quality_status")),
+            {"released"},
+        )
 
     def test_action_reject(self):
         """Rejection must retain stock in review and mark every lot rejected."""
@@ -33,6 +41,10 @@ class TestMedicalOperation(MedicalTestCommon):
         self.assertNotEqual(stock_picking.state, "done")
         self.assertEqual(
             set(operation.picking_id.move_line_ids.lot_id.mapped("compliance_status")),
+            {"rejected"},
+        )
+        self.assertEqual(
+            set(operation.picking_id.move_line_ids.lot_id.mapped("quality_status")),
             {"rejected"},
         )
 

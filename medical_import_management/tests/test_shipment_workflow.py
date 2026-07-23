@@ -9,6 +9,13 @@ class TestShipmentWorkflow(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if "globalheal_vendor_bill_approval_threshold" in cls.env.company._fields:
+            cls.env.company.write(
+                {
+                    "globalheal_vendor_bill_approval_threshold": 1_000_000_000.0,
+                    "globalheal_payment_approval_threshold": 1_000_000_000.0,
+                }
+            )
         cls.supplier = cls.env["res.partner"].create(
             {"name": "Shipment Workflow Supplier", "supplier_rank": 1}
         )

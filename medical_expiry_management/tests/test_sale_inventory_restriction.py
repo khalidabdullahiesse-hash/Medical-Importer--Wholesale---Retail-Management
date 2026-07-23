@@ -16,15 +16,22 @@ class TestSaleInventoryRestriction(TransactionCase):
         if "commercial_status" in cls.env["res.partner"]._fields:
             customer_values["commercial_status"] = "active"
         cls.customer = cls.env["res.partner"].create(customer_values)
-        cls.stocked_product = cls.env["product.product"].create(
-            {
-                "name": "Stocked Sales Medicine",
-                "is_storable": True,
-                "tracking": "none",
-                "use_expiration_date": False,
-                "list_price": 42.0,
-            }
-        )
+        stocked_values = {
+            "name": "Stocked Sales Medicine",
+            "is_storable": True,
+            "tracking": "none",
+            "use_expiration_date": False,
+            "list_price": 42.0,
+            "standard_price": 20.0,
+        }
+        if "medical_pricing_state" in cls.env["product.product"]._fields:
+            stocked_values.update(
+                {
+                    "medical_pricing_state": "approved",
+                    "medical_cost_source": "TEST-INVENTORY-RECEIPT",
+                }
+            )
+        cls.stocked_product = cls.env["product.product"].create(stocked_values)
         cls.empty_product = cls.env["product.product"].create(
             {
                 "name": "Empty Sales Medicine",

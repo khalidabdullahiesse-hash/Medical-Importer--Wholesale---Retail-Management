@@ -1,0 +1,42 @@
+.o_globalheal_finance_dashboard {
+    background: var(--o-view-background-color, #f8f9fa);
+
+    .o_finance_kpi_card,
+    .o_finance_panel,
+    .o_finance_summary {
+        background: var(--o-view-background-color, #fff);
+        border: 1px solid var(--border-color, #dee2e6);
+        border-radius: 0.75rem;
+    }
+
+    .o_finance_kpi_card {
+        min-height: 8.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 1.2rem;
+        color: inherit;
+
+        &.o_attention { border-left: 0.3rem solid var(--o-brand-primary, #714b67); }
+    }
+
+    .o_kpi_icon {
+        width: 2.2rem;
+        height: 2.2rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.65rem;
+        color: var(--o-brand-primary, #714b67);
+        background: rgba(113, 75, 103, 0.1);
+    }
+
+    .o_kpi_value { margin-top: auto; font-size: 1.75rem; font-weight: 600; }
+    .o_kpi_label { color: var(--o-main-text-color, #495057); }
+    .o_finance_panel { display: block; overflow: hidden; color: inherit; }
+    .o_metric_line { display: flex; justify-content: space-between; padding: 1rem 1.1rem; border-bottom: 1px solid var(--border-color, #dee2e6); }
+    .o_metric_line:last-child { border-bottom: 0; }
+    .o_metric_line.o_overdue strong { color: var(--danger, #dc3545); }
+    .o_finance_summary { min-height: 5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.2rem; }
+}
+
