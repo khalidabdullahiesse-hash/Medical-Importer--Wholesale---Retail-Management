@@ -29,8 +29,19 @@
             </xpath>
             <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="after">
                 <field name="unit_cost" optional="hide"/>
+                <field name="cost_snapshot_date" optional="hide"/>
+                <field name="pricing_exchange_rate_date" optional="hide"/>
                 <field name="gross_profit" optional="show"/>
                 <field name="margin_percentage" optional="show"/>
+                <field name="price_source" optional="show"/>
+                <field name="net_unit_price" optional="show"/>
+                <field name="price_floor" optional="show"/>
+                <field name="maximum_retail_price" optional="hide"/>
+                <field name="below_price_floor" optional="hide"/>
+                <field name="mrp_exceeded" optional="hide"/>
+                <field name="manual_price_override_reason" optional="show"/>
+                <field name="free_of_charge" optional="hide" groups="medical_sales_control.group_medical_sales_commercial_approver"/>
+                <field name="free_of_charge_reason" optional="hide"/>
             </xpath>
             <xpath expr="//field[@name='tax_totals']" position="after">
                 <field name="gross_profit" readonly="1"/>

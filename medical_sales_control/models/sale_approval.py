@@ -19,6 +19,8 @@ class MedicalSaleApproval(models.Model):
             ("credit", "Credit Override"),
             ("high_value", "High-value Sale"),
             ("short_expiry", "Short-expiry Sale"),
+            ("price_floor", "Below Price Floor"),
+            ("mrp_exception", "Maximum Retail Price Exception"),
             ("fefo_override", "FEFO Override"),
             ("blocked_customer", "Blocked Customer Release"),
             ("return", "Return"),
@@ -55,6 +57,13 @@ class MedicalSaleApproval(models.Model):
     reason = fields.Text(required=True)
     trigger_value = fields.Float(readonly=True)
     threshold_value = fields.Float(readonly=True)
+    price_snapshot = fields.Monetary(
+        string="Net Price Snapshot", currency_field="currency_id", readonly=True
+    )
+    cost_snapshot = fields.Monetary(
+        string="Cost Snapshot", currency_field="currency_id", readonly=True
+    )
+    pricelist_snapshot = fields.Char(readonly=True)
     approver_id = fields.Many2one("res.users", readonly=True, tracking=True)
     decision_date = fields.Datetime(readonly=True, tracking=True)
     decision_note = fields.Text(tracking=True)

@@ -19,12 +19,17 @@ class TestMedicalSalesCustomerControl(TransactionCase):
         cls.product = cls.env["product.product"].create(
             {
                 "name": "Customer Control Medicine",
-                "is_storable": True,
                 "tracking": "none",
                 "use_expiration_date": False,
                 "list_price": 10.0,
+                "standard_price": 6.0,
+                "medical_pricing_state": "approved",
+                "medical_cost_source": "TEST-RECEIPT-001",
             }
         )
+        # Odoo 19 initializes a new variant as consumable; switch it explicitly
+        # after creation, as done by Odoo's own stock tests.
+        cls.product.is_storable = True
         cls.warehouse = cls.env["stock.warehouse"].search(
             [("company_id", "=", cls.env.company.id)], limit=1
         )
@@ -34,13 +39,16 @@ class TestMedicalSalesCustomerControl(TransactionCase):
         cls.tracked_product = cls.env["product.product"].create(
             {
                 "name": "Released Batch Medicine",
-                "is_storable": True,
                 "tracking": "lot",
                 "use_expiration_date": True,
                 "expiration_time": 365,
                 "list_price": 20.0,
+                "standard_price": 10.0,
+                "medical_pricing_state": "approved",
+                "medical_cost_source": "TEST-RECEIPT-002",
             }
         )
+        cls.tracked_product.is_storable = True
         cls.released_lot = cls.env["stock.lot"].create(
             {
                 "name": "RELEASED-SHORT",
@@ -154,6 +162,103 @@ class TestMedicalSalesCustomerControl(TransactionCase):
         self.assertTrue(order.discount_approval_required)
         self.assertAlmostEqual(line.gross_profit, 2.0)
         self.assertAlmostEqual(order.margin_percentage, 25.0)
+
+    def test_cost_snapshot_does_not_change_with_product_cost(self):
+        self.customer.commercial_status = "active"
+        order = self._order()
+        self.assertAlmostEqual(order.order_line.unit_cost, 6.0)
+
+        self.product.standard_price = 8.0
+
+        self.assertAlmostEqual(order.order_line.unit_cost, 6.0)
+        self.assertEqual(self.product.medical_pricing_state, "expired")
+
+    def test_below_floor_price_requires_approval(self):
+        self.customer.commercial_status = "active"
+        order = self._order()
+        order.order_line.write(
+            {"price_unit": 6.5, "manual_price_override_reason": "Competitive quotation"}
+        )
+        self.assertTrue(order.order_line.below_price_floor)
+        self.assertTrue(order.price_floor_approval_required)
+        self.assertIn("price_floor", order._required_approval_types())
+
+    def test_maximum_retail_price_exception_requires_approval(self):
+        self.customer.commercial_status = "active"
+        self.product.max_retail_price = 9.0
+        self.product.with_context(skip_medical_price_expiry=True).medical_pricing_state = "approved"
+        order = self._order()
+        self.assertTrue(order.order_line.mrp_exceeded)
+        self.assertTrue(order.mrp_exception_approval_required)
+
+    def test_missing_landed_cost_blocks_confirmation(self):
+        self.customer.commercial_status = "active"
+        self.product.standard_price = 0.0
+        self.product.with_context(skip_medical_price_expiry=True).medical_pricing_state = "approved"
+        order = self._order()
+        with self.assertRaisesRegex(ValidationError, "no approved landed cost"):
+            order.action_confirm()
+
+    def test_unapproved_product_pricing_blocks_confirmation(self):
+        self.customer.commercial_status = "active"
+        self.product.medical_pricing_state = "draft"
+        with self.assertRaisesRegex(ValidationError, "does not have approved pricing"):
+            self._order().action_confirm()
+
+    def test_channel_pricelist_is_assigned_and_enforced(self):
+        self.env.company.action_generate_medical_pricelists()
+        self.customer.write({"commercial_status": "active", "sales_channel": "retail"})
+        self.customer._assign_medical_channel_pricelist()
+        self.assertEqual(
+            self.customer.property_product_pricelist,
+            self.env.company.medical_retail_pricelist_id,
+        )
+        order = self._order()
+        order.pricelist_id = self.env.company.medical_wholesale_pricelist_id
+        with self.assertRaisesRegex(ValidationError, "must use"):
+            order.action_confirm()
+
+    def test_pricing_approval_workflow(self):
+        self.env.user.group_ids |= self.env.ref(
+            "medical_sales_control.group_medical_sales_commercial_approver"
+        )
+        self.product.medical_pricing_state = "draft"
+        self.product.action_submit_medical_pricing()
+        self.assertEqual(self.product.medical_pricing_state, "pending")
+        self.product.action_approve_medical_pricing()
+        self.assertEqual(self.product.medical_pricing_state, "approved")
+        self.assertEqual(self.product.medical_price_approved_by_id, self.env.user)
+
+    def test_product_markup_calculates_and_applies_sales_price(self):
+        self.product.write({"standard_price": 100.0, "medical_price_markup_percentage": 25.0})
+        self.assertAlmostEqual(self.product.medical_suggested_sales_price, 125.0)
+        self.assertAlmostEqual(self.product.medical_suggested_margin, 20.0)
+
+        self.product.action_apply_medical_price_markup()
+
+        self.assertAlmostEqual(self.product.list_price, 125.0)
+        self.assertEqual(self.product.medical_pricing_state, "expired")
+
+    def test_product_cost_and_markup_are_filled_automatically(self):
+        self.env.company.medical_default_cost_markup_percentage = 30.0
+        product = self.env["product.product"].create(
+            {
+                "name": "Automatically Priced Medicine",
+                "tracking": "none",
+                "use_expiration_date": False,
+                "standard_price": 100.0,
+                "list_price": 1.0,
+            }
+        )
+
+        self.assertAlmostEqual(product.medical_price_markup_percentage, 30.0)
+        self.assertAlmostEqual(product.medical_suggested_sales_price, 130.0)
+        self.assertEqual(product.medical_cost_effective_date, fields.Date.today())
+        self.assertTrue(product.medical_cost_source)
+
+        product.standard_price = 120.0
+        self.assertAlmostEqual(product.medical_suggested_sales_price, 156.0)
+        self.assertEqual(product.medical_cost_effective_date, fields.Date.today())
 
     def test_over_credit_order_requires_approval(self):
         self.customer.write({"commercial_status": "active", "payment_credit_limit": 5.0})

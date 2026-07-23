@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="globalheal_finance_control.FinanceDashboard">
+        <div class="o_globalheal_finance_dashboard h-100 overflow-auto">
+            <div class="container-fluid p-3 p-lg-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 mb-1">Finance Dashboard</h1>
+                        <div class="text-muted" t-if="!state.loading">
+                            <t t-out="state.data.company_name"/> - <t t-out="state.data.month_label"/>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-secondary" type="button" t-on-click="loadData">
+                        <i class="fa fa-refresh me-1"/> Refresh
+                    </button>
+                </div>
+                <div t-if="state.loading" class="d-flex justify-content-center py-5">
+                    <i class="fa fa-spinner fa-spin fa-2x text-primary"/>
+                </div>
+                <t t-else="">
+                    <section class="mb-4">
+                        <h2 class="h5 mb-3">Needs Attention</h2>
+                        <div class="row g-3">
+                            <t t-foreach="[
+                                ['pending_finance_approvals', 'Finance Approvals', state.data.attention.pending_finance_approvals, 'fa-check-square-o'],
+                                ['draft_vendor_bills', 'Draft Vendor Bills', state.data.attention.draft_vendor_bills, 'fa-file-text-o'],
+                                ['draft_credit_notes', 'Draft Credit Notes', state.data.attention.draft_credit_notes, 'fa-reply'],
+                                ['draft_landed_costs', 'Draft Landed Costs', state.data.attention.draft_landed_costs, 'fa-ship']
+                            ]" t-as="card" t-key="card[0]">
+                                <div class="col-12 col-sm-6 col-xl-3">
+                                    <button type="button" class="o_finance_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue(card[0])">
+                                        <span class="o_kpi_icon"><i t-attf-class="fa #{card[3]}"/></span>
+                                        <span class="o_kpi_value" t-out="card[2]"/>
+                                        <span class="o_kpi_label" t-out="card[1]"/>
+                                    </button>
+                                </div>
+                            </t>
+                        </div>
+                    </section>
+                    <div class="row g-4 mb-4">
+                        <section class="col-12 col-xl-6">
+                            <h2 class="h5 mb-3">Receivables</h2>
+                            <button type="button" class="o_finance_panel w-100 text-start" t-on-click="() => this.openQueue('open_receivables')">
+                                <div class="o_metric_line"><span>Open receivables</span><strong t-out="formatMoney(state.data.receivables.open)"/></div>
+                                <div class="o_metric_line o_overdue"><span>Overdue</span><strong t-out="formatMoney(state.data.receivables.overdue)"/></div>
+                                <div class="o_metric_line"><span>Due next 30 days</span><strong t-out="formatMoney(state.data.receivables.due_next_30)"/></div>
+                            </button>
+                        </section>
+                        <section class="col-12 col-xl-6">
+                            <h2 class="h5 mb-3">Payables</h2>
+                            <button type="button" class="o_finance_panel w-100 text-start" t-on-click="() => this.openQueue('open_payables')">
+                                <div class="o_metric_line"><span>Open payables</span><strong t-out="formatMoney(state.data.payables.open)"/></div>
+                                <div class="o_metric_line o_overdue"><span>Overdue</span><strong t-out="formatMoney(state.data.payables.overdue)"/></div>
+                                <div class="o_metric_line"><span>Open items</span><strong t-out="state.data.payables.count"/></div>
+                            </button>
+                        </section>
+                    </div>
+                    <section>
+                        <h2 class="h5 mb-3">This Month</h2>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4"><div class="o_finance_summary"><span>Invoiced sales</span><strong t-out="formatMoney(state.data.month.invoiced_sales)"/></div></div>
+                            <div class="col-12 col-md-4"><div class="o_finance_summary"><span>Customer receipts</span><strong t-out="formatMoney(state.data.month.customer_receipts)"/></div></div>
+                            <div class="col-12 col-md-4"><div class="o_finance_summary"><span>Supplier payments</span><strong t-out="formatMoney(state.data.month.supplier_payments)"/></div></div>
+                        </div>
+                    </section>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>
+

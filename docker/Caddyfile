@@ -1,0 +1,13 @@
+{
+	admin 0.0.0.0:2019
+}
+
+{$ODOO_DOMAIN} {
+	encode zstd gzip
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	reverse_proxy odoo:8069
+}

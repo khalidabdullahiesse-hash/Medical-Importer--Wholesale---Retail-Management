@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_globalheal_finance" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.globalheal.finance</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']" position="inside">
+                <block title="GlobalHeal Finance Controls" name="globalheal_finance_controls">
+                    <setting string="Vendor Bill Approval Threshold">
+                        <field name="globalheal_vendor_bill_approval_threshold"/>
+                    </setting>
+                    <setting string="Outgoing Payment Approval Threshold">
+                        <field name="globalheal_payment_approval_threshold"/>
+                    </setting>
+                    <setting string="Customer Credit Note Approval Threshold">
+                        <field name="globalheal_credit_note_approval_threshold"/>
+                    </setting>
+                    <setting string="Landed Cost Approval Threshold">
+                        <field name="globalheal_landed_cost_approval_threshold"/>
+                    </setting>
+                    <setting string="Automatic Import Landed Cost" help="When an import receipt closes, calculate freight, insurance, customs, and other charges per product and prepare the draft accounting document.">
+                        <field name="globalheal_auto_create_shipment_landed_cost"/>
+                    </setting>
+                    <setting string="CFO Approval Threshold">
+                        <field name="globalheal_cfo_approval_threshold"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

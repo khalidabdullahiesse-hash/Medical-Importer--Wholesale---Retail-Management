@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_globalheal_finance_dashboard" model="ir.actions.client">
+        <field name="name">Finance Dashboard</field>
+        <field name="tag">globalheal_finance_control.dashboard</field>
+    </record>
+    <menuitem id="menu_globalheal_finance_dashboard" name="Finance Dashboard"
+              parent="account.menu_finance" action="action_globalheal_finance_dashboard"
+              sequence="1" groups="globalheal_finance_control.group_globalheal_finance_user"/>
+</odoo>
+

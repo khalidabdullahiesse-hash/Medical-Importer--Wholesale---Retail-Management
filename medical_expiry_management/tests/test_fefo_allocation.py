@@ -22,18 +22,25 @@ class TestFefoAllocation(TransactionCase):
                 ).id,
             }
         )
-        cls.product = cls.env["product.product"].create(
-            {
-                "name": "FEFO Test Medicine",
-                "default_code": "FEFO-TEST",
-                "is_storable": True,
-                "tracking": "lot",
-                "use_expiration_date": True,
-                "expiration_time": 120,
-                "categ_id": cls.category.id,
-                "list_price": 10.0,
-            }
-        )
+        product_values = {
+            "name": "FEFO Test Medicine",
+            "default_code": "FEFO-TEST",
+            "is_storable": True,
+            "tracking": "lot",
+            "use_expiration_date": True,
+            "expiration_time": 120,
+            "categ_id": cls.category.id,
+            "list_price": 10.0,
+            "standard_price": 5.0,
+        }
+        if "medical_pricing_state" in cls.env["product.product"]._fields:
+            product_values.update(
+                {
+                    "medical_pricing_state": "approved",
+                    "medical_cost_source": "TEST-FEFO-RECEIPT",
+                }
+            )
+        cls.product = cls.env["product.product"].create(product_values)
         customer_values = {"name": "FEFO Customer"}
         if "commercial_status" in cls.env["res.partner"]._fields:
             customer_values["commercial_status"] = "active"

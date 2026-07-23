@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools.float_utils import float_compare
 
 
 COMMERCIAL_APPROVAL_TYPES = {
@@ -8,6 +9,8 @@ COMMERCIAL_APPROVAL_TYPES = {
     "credit",
     "high_value",
     "short_expiry",
+    "price_floor",
+    "mrp_exception",
 }
 
 
@@ -88,6 +91,12 @@ class SaleOrder(models.Model):
     short_expiry_approval_required = fields.Boolean(
         compute="_compute_commercial_metrics", store=True
     )
+    price_floor_approval_required = fields.Boolean(
+        compute="_compute_commercial_metrics", store=True
+    )
+    mrp_exception_approval_required = fields.Boolean(
+        compute="_compute_commercial_metrics", store=True
+    )
     fefo_override_reason = fields.Text(copy=False)
     return_ids = fields.One2many("medical.sale.return", "order_id")
     return_count = fields.Integer(compute="_compute_return_count")
@@ -115,21 +124,34 @@ class SaleOrder(models.Model):
             order.credit_approval_required = False
             if not customer:
                 continue
-            invoices = self.env["account.move"].sudo().search(
+            receivable_lines = self.env["account.move.line"].sudo().search(
                 [
-                    ("commercial_partner_id", "=", customer.id),
+                    ("partner_id.commercial_partner_id", "=", customer.id),
                     ("company_id", "=", order.company_id.id),
-                    ("move_type", "=", "out_invoice"),
-                    ("state", "=", "posted"),
-                    ("payment_state", "not in", ["paid", "reversed"]),
+                    ("account_id.account_type", "=", "asset_receivable"),
+                    ("parent_state", "=", "posted"),
+                    ("reconciled", "=", False),
+                    ("amount_residual", "!=", 0),
                 ]
             )
-            open_receivable = sum(invoices.mapped("amount_residual_signed"))
+            open_receivable = sum(
+                line.company_id.currency_id._convert(
+                    line.amount_residual,
+                    order.currency_id,
+                    order.company_id,
+                    today,
+                )
+                for line in receivable_lines
+            )
             overdue = sum(
-                invoices.filtered(
-                    lambda invoice: invoice.invoice_date_due
-                    and invoice.invoice_date_due < today
-                ).mapped("amount_residual_signed")
+                line.company_id.currency_id._convert(
+                    line.amount_residual,
+                    order.currency_id,
+                    order.company_id,
+                    today,
+                )
+                for line in receivable_lines
+                if line.date_maturity and line.date_maturity < today
             )
             other_orders = self.env["sale.order"].sudo().search(
                 [
@@ -137,10 +159,17 @@ class SaleOrder(models.Model):
                     ("partner_id.commercial_partner_id", "=", customer.id),
                     ("company_id", "=", order.company_id.id),
                     ("state", "in", ["sale", "done"]),
-                    ("invoice_status", "!=", "invoiced"),
                 ]
             )
-            uninvoiced = sum(other_orders.mapped("amount_to_invoice"))
+            uninvoiced = sum(
+                other.currency_id._convert(
+                    max(other.amount_total - other.amount_invoiced, 0.0),
+                    order.currency_id,
+                    order.company_id,
+                    fields.Date.to_date(other.date_order) or today,
+                )
+                for other in other_orders
+            )
             exposure = open_receivable + uninvoiced + order.amount_total
             credit_limit = customer.payment_credit_limit
             order.open_receivable_amount = open_receivable
@@ -159,6 +188,8 @@ class SaleOrder(models.Model):
         "order_line.discount",
         "order_line.days_to_expiry",
         "order_line.predicted_expiry_date",
+        "order_line.below_price_floor",
+        "order_line.mrp_exceeded",
         "company_id.medical_max_sales_discount",
         "company_id.medical_minimum_sale_margin",
         "company_id.medical_high_value_sale_amount",
@@ -194,6 +225,8 @@ class SaleOrder(models.Model):
                 and line.days_to_expiry <= order.company_id.medical_short_expiry_days
                 for line in normal_lines
             )
+            order.price_floor_approval_required = any(normal_lines.mapped("below_price_floor"))
+            order.mrp_exception_approval_required = any(normal_lines.mapped("mrp_exceeded"))
             triggers = []
             if order.discount_approval_required:
                 triggers.append(self.env._("Discount"))
@@ -205,6 +238,10 @@ class SaleOrder(models.Model):
                 triggers.append(self.env._("Over credit"))
             if order.short_expiry_approval_required:
                 triggers.append(self.env._("Short expiry"))
+            if order.price_floor_approval_required:
+                triggers.append(self.env._("Below price floor"))
+            if order.mrp_exception_approval_required:
+                triggers.append(self.env._("MRP exception"))
             order.commercial_approval_required = bool(triggers)
             order.commercial_trigger_summary = ", ".join(triggers)
 
@@ -221,6 +258,10 @@ class SaleOrder(models.Model):
             required.append("high_value")
         if self.short_expiry_approval_required:
             required.append("short_expiry")
+        if self.price_floor_approval_required:
+            required.append("price_floor")
+        if self.mrp_exception_approval_required:
+            required.append("mrp_exception")
         return required
 
     def action_submit_commercial_approval(self):
@@ -267,6 +308,14 @@ class SaleOrder(models.Model):
                     ),
                     order.company_id.medical_short_expiry_days,
                 ),
+                "price_floor": (
+                    min(order.order_line.filtered("below_price_floor").mapped("net_unit_price") or [0.0]),
+                    max(order.order_line.filtered("below_price_floor").mapped("price_floor") or [0.0]),
+                ),
+                "mrp_exception": (
+                    max(order.order_line.filtered("mrp_exceeded").mapped("net_unit_price") or [0.0]),
+                    max(order.order_line.filtered("mrp_exceeded").mapped("maximum_retail_price") or [0.0]),
+                ),
             }
             for approval_type in required:
                 trigger, threshold = values[approval_type]
@@ -277,6 +326,17 @@ class SaleOrder(models.Model):
                         "reason": order.approval_request_reason,
                         "trigger_value": trigger,
                         "threshold_value": threshold,
+                        "price_snapshot": min(
+                            order.order_line.filtered(lambda line: not line.display_type).mapped("net_unit_price")
+                            or [0.0]
+                        ),
+                        "cost_snapshot": sum(
+                            line.unit_cost * line.product_uom_qty
+                            for line in order.order_line.filtered(
+                                lambda line: not line.display_type
+                            )
+                        ),
+                        "pricelist_snapshot": order.pricelist_id.display_name,
                     }
                 )
             order.commercial_approval_state = "pending"
@@ -422,16 +482,26 @@ class SaleOrder(models.Model):
 
     def _create_invoices(self, grouped=False, final=False, date=None):
         for order in self:
-            undelivered = order.order_line.filtered(
-                lambda line: not line.display_type
-                and line.product_id.is_storable
-                and line.qty_to_invoice > 0
-                and line.qty_delivered <= 0
-            )
-            if undelivered:
-                raise ValidationError(
-                    self.env._("Medical inventory products must be delivered before invoicing.")
-                )
+            for line in order.order_line.filtered(
+                lambda item: not item.display_type
+                and not item.is_downpayment
+                and item.product_id.is_storable
+                and item.qty_to_invoice > 0
+            ):
+                remaining_delivered = max(line.qty_delivered - line.qty_invoiced, 0.0)
+                if float_compare(
+                    line.qty_to_invoice,
+                    remaining_delivered,
+                    precision_rounding=line.product_uom_id.rounding,
+                ) > 0:
+                    raise ValidationError(
+                        self.env._(
+                            "Invoice quantity for %(product)s (%(invoice_qty)s) exceeds the delivered, not-yet-invoiced quantity (%(delivered_qty)s).",
+                            product=line.product_id.display_name,
+                            invoice_qty=line.qty_to_invoice,
+                            delivered_qty=remaining_delivered,
+                        )
+                    )
         return super()._create_invoices(grouped=grouped, final=final, date=date)
 
     def _check_medical_customer_eligibility(self):
@@ -447,6 +517,52 @@ class SaleOrder(models.Model):
                         ),
                     )
                 )
+
+    def _check_medical_pricing_eligibility(self):
+        for order in self:
+            customer = order.partner_id.commercial_partner_id
+            expected_pricelist = order.company_id._medical_pricelist_for_channel(
+                customer.sales_channel
+            )
+            if (
+                order.company_id.medical_enforce_pricelist_channel
+                and expected_pricelist
+                and order.pricelist_id != expected_pricelist
+            ):
+                raise ValidationError(
+                    self.env._(
+                        "Customer %(customer)s must use the %(pricelist)s pricelist for the %(channel)s channel.",
+                        customer=customer.display_name,
+                        pricelist=expected_pricelist.display_name,
+                        channel=customer.sales_channel,
+                    )
+                )
+            for line in order.order_line.filtered(lambda item: not item.display_type and item.product_id):
+                if line.product_id.is_storable and line.product_id.medical_pricing_state != "approved":
+                    raise ValidationError(
+                        self.env._(
+                            "Product %(product)s does not have approved pricing.",
+                            product=line.product_id.display_name,
+                        )
+                    )
+                if line.product_id.is_storable and line.unit_cost <= 0:
+                    raise ValidationError(
+                        self.env._(
+                            "Product %(product)s has no approved landed cost.",
+                            product=line.product_id.display_name,
+                        )
+                    )
+                if line.net_unit_price <= 0 and not line.free_of_charge:
+                    raise ValidationError(
+                        self.env._(
+                            "Product %(product)s has a zero or negative sales price.",
+                            product=line.product_id.display_name,
+                        )
+                    )
+                if line.free_of_charge and not line.free_of_charge_reason:
+                    raise ValidationError(self.env._("Enter a reason for every free-of-charge line."))
+                if line.manual_price_override and not line.manual_price_override_reason:
+                    raise ValidationError(self.env._("Enter a reason for every manual price override."))
             expired = customer._expired_commercial_licenses()
             if expired:
                 raise ValidationError(
@@ -459,6 +575,7 @@ class SaleOrder(models.Model):
 
     def action_confirm(self):
         self._check_medical_customer_eligibility()
+        self._check_medical_pricing_eligibility()
         for order in self:
             if order._required_approval_types() and order.commercial_approval_state != "approved":
                 raise ValidationError(
@@ -471,10 +588,10 @@ class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
     unit_cost = fields.Monetary(
-        compute="_compute_profitability",
-        store=True,
+        string="Landed Cost Snapshot",
         currency_field="currency_id",
         groups="medical_sales_control.group_medical_sales_customer_approver",
+        copy=True,
     )
     gross_profit = fields.Monetary(
         compute="_compute_profitability",
@@ -487,6 +604,90 @@ class SaleOrderLine(models.Model):
         store=True,
         groups="medical_sales_control.group_medical_sales_customer_approver",
     )
+    cost_snapshot_date = fields.Date(readonly=True, copy=True)
+    pricing_exchange_rate_date = fields.Date(readonly=True, copy=True)
+    price_source = fields.Char(compute="_compute_pricing_controls", store=True)
+    net_unit_price = fields.Monetary(
+        compute="_compute_pricing_controls", store=True, currency_field="currency_id"
+    )
+    price_floor = fields.Monetary(
+        compute="_compute_pricing_controls",
+        store=True,
+        currency_field="currency_id",
+        groups="medical_sales_control.group_medical_sales_customer_approver",
+    )
+    below_price_floor = fields.Boolean(compute="_compute_pricing_controls", store=True)
+    maximum_retail_price = fields.Monetary(
+        compute="_compute_pricing_controls", store=True, currency_field="currency_id"
+    )
+    mrp_exceeded = fields.Boolean(compute="_compute_pricing_controls", store=True)
+    manual_price_override = fields.Boolean(compute="_compute_pricing_controls", store=True)
+    manual_price_override_reason = fields.Char(copy=False)
+    free_of_charge = fields.Boolean(copy=False)
+    free_of_charge_reason = fields.Char(copy=False)
+
+    @api.depends(
+        "price_unit",
+        "discount",
+        "product_uom_qty",
+        "unit_cost",
+        "product_id.medical_minimum_margin",
+        "product_id.max_retail_price",
+        "company_id.medical_minimum_sale_margin",
+        "company_id.medical_enforce_max_retail_price",
+        "order_id.date_order",
+        "currency_id",
+        "pricelist_item_id",
+        "technical_price_unit",
+        "free_of_charge",
+    )
+    def _compute_pricing_controls(self):
+        for line in self:
+            line.net_unit_price = line.price_unit * (1.0 - (line.discount or 0.0) / 100.0)
+            margin = (
+                line.product_id.medical_minimum_margin
+                or line.company_id.medical_minimum_sale_margin
+            )
+            line.price_floor = (
+                line.unit_cost / (1.0 - margin / 100.0)
+                if line.unit_cost and 0.0 <= margin < 100.0
+                else 0.0
+            )
+            line.below_price_floor = bool(
+                line.product_id and not line.free_of_charge and line.net_unit_price < line.price_floor
+            )
+            maximum = line.product_id.max_retail_price
+            if maximum and line.currency_id and line.company_id.currency_id != line.currency_id:
+                maximum = line.company_id.currency_id._convert(
+                    maximum,
+                    line.currency_id,
+                    line.company_id,
+                    fields.Date.to_date(line.order_id.date_order)
+                    or fields.Date.context_today(line),
+                )
+            line.maximum_retail_price = maximum
+            line.mrp_exceeded = bool(
+                line.company_id.medical_enforce_max_retail_price
+                and maximum > 0
+                and line.net_unit_price > maximum
+            )
+            line.manual_price_override = bool(
+                line.product_id
+                and line.currency_id.compare_amounts(line.price_unit, line.technical_price_unit)
+            )
+            rule = line.pricelist_item_id
+            if line.manual_price_override:
+                line.price_source = self.env._("Manual override")
+            elif rule and rule.medical_contract_reference:
+                line.price_source = self.env._(
+                    "Contract %(reference)s", reference=rule.medical_contract_reference
+                )
+            elif rule:
+                line.price_source = rule.display_name
+            elif line.order_id.pricelist_id:
+                line.price_source = line.order_id.pricelist_id.display_name
+            else:
+                line.price_source = self.env._("Product sales price")
 
     @api.depends("product_id", "order_id.warehouse_id", "order_id.company_id")
     def _compute_predicted_lot(self):
@@ -520,26 +721,17 @@ class SaleOrderLine(models.Model):
             )
 
     @api.depends(
-        "product_id",
-        "product_uom_id",
         "product_uom_qty",
         "price_subtotal",
-        "company_id",
+        "unit_cost",
     )
     def _compute_profitability(self):
         for line in self:
             if line.display_type or not line.product_id:
-                line.unit_cost = 0.0
                 line.gross_profit = 0.0
                 line.margin_percentage = 0.0
                 continue
-            product = line.product_id.with_company(line.company_id)
-            unit_cost = product.uom_id._compute_price(
-                product.standard_price,
-                line.product_uom_id or product.uom_id,
-            )
-            total_cost = unit_cost * line.product_uom_qty
-            line.unit_cost = unit_cost
+            total_cost = line.unit_cost * line.product_uom_qty
             line.gross_profit = line.price_subtotal - total_cost
             line.margin_percentage = (
                 line.gross_profit / line.price_subtotal * 100.0
@@ -550,6 +742,7 @@ class SaleOrderLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
+        lines._capture_medical_cost_snapshot()
         orders = lines.mapped("order_id")
         orders._expire_commercial_approval()
         orders._sync_required_approval_state()
@@ -558,10 +751,39 @@ class SaleOrderLine(models.Model):
     def write(self, vals):
         orders = self.mapped("order_id")
         result = super().write(vals)
+        if {"product_id", "product_uom_id", "company_id"}.intersection(vals):
+            self._capture_medical_cost_snapshot()
         if {"product_id", "product_uom_qty", "product_uom_id", "price_unit", "discount"}.intersection(vals):
             orders._expire_commercial_approval()
             orders._sync_required_approval_state()
         return result
+
+    def _capture_medical_cost_snapshot(self):
+        for line in self.filtered(lambda item: item.product_id and not item.display_type):
+            product = line.product_id.with_company(line.company_id)
+            unit_cost = product.uom_id._compute_price(
+                product.standard_price,
+                line.product_uom_id or product.uom_id,
+            )
+            rate_date = (
+                fields.Date.to_date(line.order_id.date_order)
+                or fields.Date.context_today(line)
+            )
+            if line.currency_id and line.company_id.currency_id != line.currency_id:
+                unit_cost = line.company_id.currency_id._convert(
+                    unit_cost,
+                    line.currency_id,
+                    line.company_id,
+                    rate_date,
+                )
+            line.with_context(skip_medical_cost_capture=True).write(
+                {
+                    "unit_cost": unit_cost,
+                    "cost_snapshot_date": product.medical_cost_effective_date
+                    or fields.Date.context_today(line),
+                    "pricing_exchange_rate_date": rate_date,
+                }
+            )
 
     def unlink(self):
         orders = self.mapped("order_id")

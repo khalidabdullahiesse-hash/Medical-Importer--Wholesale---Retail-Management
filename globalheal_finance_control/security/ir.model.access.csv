@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_globalheal_finance_approval_user,globalheal.finance.approval user,model_globalheal_finance_approval,globalheal_finance_control.group_globalheal_finance_user,1,0,1,0
+access_globalheal_finance_approval_approver,globalheal.finance.approval approver,model_globalheal_finance_approval,globalheal_finance_control.group_globalheal_finance_approver,1,1,1,0
+

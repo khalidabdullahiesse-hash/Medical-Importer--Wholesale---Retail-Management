@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="medical_import_shipment_form_landed_cost_automation" model="ir.ui.view">
+        <field name="name">medical.import.shipment.form.landed.cost.automation</field>
+        <field name="model">medical.import.shipment</field>
+        <field name="inherit_id" ref="medical_import_management.medical_import_shipment_form_purchase_receipt"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_medical_landed_costs" type="object" class="oe_stat_button"
+                        icon="fa-calculator" invisible="medical_landed_cost_count == 0">
+                    <field name="medical_landed_cost_count" widget="statinfo" string="Landed Costs"/>
+                </button>
+            </xpath>
+            <xpath expr="//page[.//field[@name='freight_cost']]/group" position="after">
+                <button name="action_create_medical_landed_cost" type="object"
+                        string="Calculate Landed Cost" class="btn-primary"
+                        groups="stock.group_stock_manager"
+                        invisible="not picking_id or state not in ('released', 'closed')"/>
+                <field name="medical_landed_cost_ids" readonly="1">
+                    <list><field name="name"/><field name="date"/><field name="amount_total"/><field name="state" widget="badge"/></list>
+                </field>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='unit_cost']" position="after">
+                <field name="medical_company_currency_id" column_invisible="True"/>
+                <field name="medical_goods_cost" string="Goods Cost" optional="show"/>
+                <field name="medical_allocated_freight" string="Freight" optional="show"/>
+                <field name="medical_allocated_insurance" string="Insurance" optional="hide"/>
+                <field name="medical_allocated_customs" string="Customs" optional="show"/>
+                <field name="medical_allocated_other" string="Other Cost" optional="hide"/>
+                <field name="medical_total_product_cost" string="Total Landed Cost" optional="show"/>
+                <field name="medical_unit_landed_cost" string="Landed Cost / Unit" optional="show"/>
+                <field name="medical_landed_cost_id" string="Landed Cost Document" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

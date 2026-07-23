@@ -79,7 +79,7 @@ class MedicalSaleReturn(models.Model):
                 )
 
     def _check_return_quantities(self):
-        """Reject products, lots, or quantities not present on the delivery."""
+        """Reject products, lots, or cumulative quantities not present on the delivery."""
         for record in self:
             delivered = defaultdict(float)
             for move_line in record.original_picking_id.move_line_ids.filtered(
@@ -90,18 +90,32 @@ class MedicalSaleReturn(models.Model):
                 )
                 delivered[(move_line.product_id.id, move_line.lot_id.id)] += quantity
 
+            previously_returned = defaultdict(float)
+            prior_lines = self.env["medical.sale.return.line"].search(
+                [
+                    ("return_id", "!=", record.id),
+                    ("return_id.original_picking_id", "=", record.original_picking_id.id),
+                    ("return_id.state", "not in", ("rejected", "cancelled")),
+                ]
+            )
+            for prior in prior_lines:
+                quantity = prior.product_uom_id._compute_quantity(
+                    prior.quantity, prior.product_id.uom_id
+                )
+                previously_returned[(prior.product_id.id, prior.lot_id.id)] += quantity
+
             requested = defaultdict(float)
             for line in record.line_ids:
                 key = (line.product_id.id, line.lot_id.id)
                 requested[key] += line.quantity
                 if float_compare(
-                    requested[key],
+                    requested[key] + previously_returned[key],
                     delivered[key],
                     precision_rounding=line.product_uom_id.rounding,
                 ) > 0:
                     raise ValidationError(
                         self.env._(
-                            "Return quantity for %(product)s, lot %(lot)s exceeds the quantity on delivery %(delivery)s.",
+                            "Cumulative return quantity for %(product)s, lot %(lot)s exceeds the quantity on delivery %(delivery)s.",
                             product=line.product_id.display_name,
                             lot=line.lot_id.name,
                             delivery=record.original_picking_id.name,

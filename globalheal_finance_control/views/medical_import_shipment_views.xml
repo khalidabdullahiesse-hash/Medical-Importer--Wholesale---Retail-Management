@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="medical_import_shipment_form_globalheal_finance" model="ir.ui.view">
+        <field name="name">medical.import.shipment.form.globalheal.finance</field>
+        <field name="model">medical.import.shipment</field>
+        <field name="inherit_id" ref="medical_import_management.medical_import_shipment_form_purchase_receipt"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_globalheal_landed_costs" type="object"
+                        class="oe_stat_button" icon="fa-calculator"
+                        groups="globalheal_finance_control.group_globalheal_finance_user"
+                        invisible="globalheal_landed_cost_count == 0">
+                    <field name="globalheal_landed_cost_count" widget="statinfo" string="Landed Costs"/>
+                </button>
+            </xpath>
+            <xpath expr="//page[.//field[@name='freight_cost']]/group" position="after">
+                <button name="action_create_globalheal_landed_cost" type="object"
+                        string="Create Landed Cost" class="btn-primary"
+                        groups="globalheal_finance_control.group_globalheal_finance_user"
+                        invisible="not picking_id or state not in ('released', 'closed')"/>
+                <field name="globalheal_landed_cost_ids" readonly="1">
+                    <list>
+                        <field name="name"/>
+                        <field name="date"/>
+                        <field name="amount_total"/>
+                        <field name="globalheal_finance_approval_state" widget="badge"/>
+                        <field name="state" widget="badge"/>
+                    </list>
+                </field>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//field[@name='unit_cost']" position="after">
+                <field name="company_currency_id" column_invisible="True"/>
+                <field name="globalheal_goods_cost" optional="show"/>
+                <field name="globalheal_allocated_freight" optional="show"/>
+                <field name="globalheal_allocated_insurance" optional="hide"/>
+                <field name="globalheal_allocated_customs" optional="show"/>
+                <field name="globalheal_allocated_other" optional="hide"/>
+                <field name="globalheal_total_product_cost" optional="show"/>
+                <field name="globalheal_unit_landed_cost" optional="show"/>
+                <field name="globalheal_landed_cost_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

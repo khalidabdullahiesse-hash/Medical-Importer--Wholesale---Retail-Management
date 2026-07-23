@@ -200,18 +200,35 @@ class ProductTemplate(models.Model):
     def create(self, vals_list):
         """Keep service/non-stock products outside the expiry workflow."""
         for vals in vals_list:
-            if (
-                vals.get("is_storable") is False
-                or vals.get("tracking") == "none"
-            ):
+            is_service = (
+                vals.get("type") == "service"
+                or vals.get("detailed_type") == "service"
+                or vals.get("is_storable") is False
+            )
+            if is_service:
+                vals["is_storable"] = False
                 vals["tracking"] = "none"
+                vals["use_expiration_date"] = False
+            elif vals.get("tracking") == "none":
                 vals["use_expiration_date"] = False
         return super().create(vals_list)
 
     def write(self, vals):
         """Remove impossible expiry settings when tracking is disabled."""
-        if vals.get("is_storable") is False or vals.get("tracking") == "none":
-            vals = dict(vals, tracking="none", use_expiration_date=False)
+        is_service = (
+            vals.get("type") == "service"
+            or vals.get("detailed_type") == "service"
+            or vals.get("is_storable") is False
+        )
+        if is_service:
+            vals = dict(
+                vals,
+                is_storable=False,
+                tracking="none",
+                use_expiration_date=False,
+            )
+        elif vals.get("tracking") == "none":
+            vals = dict(vals, use_expiration_date=False)
         return super().write(vals)
 
 

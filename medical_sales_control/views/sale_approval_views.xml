@@ -39,6 +39,9 @@
                         <group>
                             <field name="trigger_value"/>
                             <field name="threshold_value"/>
+                            <field name="price_snapshot"/>
+                            <field name="cost_snapshot"/>
+                            <field name="pricelist_snapshot"/>
                             <field name="approver_id"/>
                             <field name="decision_date"/>
                         </group>

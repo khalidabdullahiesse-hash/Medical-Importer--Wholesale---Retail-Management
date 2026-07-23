@@ -13,11 +13,31 @@
                     <setting string="Minimum Sales Margin" help="Margins below this percentage require approval" company_dependent="1">
                         <field name="medical_minimum_sale_margin"/> %
                     </setting>
+                    <setting string="Default Product Cost Markup" help="Enter this once. Odoo assigns it automatically to new products and products that do not yet have a markup." company_dependent="1">
+                        <field name="medical_default_cost_markup_percentage"/> %
+                    </setting>
                     <setting string="High-value Sale Threshold" help="Orders above this amount require approval" company_dependent="1">
                         <field name="medical_high_value_sale_amount"/>
                     </setting>
                     <setting string="Short-expiry Threshold" help="Batches at or below this remaining shelf life require approval" company_dependent="1">
                         <field name="medical_short_expiry_days"/> days
+                    </setting>
+                    <setting string="Enforce Channel Pricelist" help="Block confirmation when a customer uses a pricelist that does not match the approved sales channel" company_dependent="1">
+                        <field name="medical_enforce_pricelist_channel"/>
+                    </setting>
+                    <setting string="Enforce Maximum Retail Price" help="Require commercial approval when the net unit price exceeds the product MRP" company_dependent="1">
+                        <field name="medical_enforce_max_retail_price"/>
+                    </setting>
+                    <setting string="Medical Channel Pricelists" help="Generate and assign the controlled pricelists used for each sales channel" company_dependent="1">
+                        <button name="action_generate_medical_pricelists" type="object" string="Generate Missing Pricelists" class="btn-secondary"/>
+                        <div class="content-group mt16">
+                            <field name="medical_retail_pricelist_id"/>
+                            <field name="medical_pharmacy_pricelist_id"/>
+                            <field name="medical_wholesale_pricelist_id"/>
+                            <field name="medical_institutional_pricelist_id"/>
+                            <field name="medical_government_pricelist_id"/>
+                            <field name="medical_short_expiry_pricelist_id"/>
+                        </div>
                     </setting>
                 </block>
             </xpath>

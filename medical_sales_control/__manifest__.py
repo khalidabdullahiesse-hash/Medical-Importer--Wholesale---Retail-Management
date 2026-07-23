@@ -1,7 +1,7 @@
 {
     "name": "Medical Sales Control",
     "summary": "Customer approval and controlled pharmaceutical sales",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.4.0",
     "category": "Sales/Sales",
     "license": "LGPL-3",
     "author": "Medical Importer",
@@ -18,6 +18,7 @@
         "security/medical_sales_security.xml",
         "security/ir.model.access.csv",
         "views/res_partner_views.xml",
+        "views/product_pricing_views.xml",
         "views/sale_approval_views.xml",
         "views/sale_return_views.xml",
         "views/sale_order_views.xml",

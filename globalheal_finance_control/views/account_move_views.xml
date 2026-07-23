@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_move_form_globalheal_finance" model="ir.ui.view">
+        <field name="name">account.move.form.globalheal.finance</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_globalheal_finance_approvals" type="object"
+                        class="oe_stat_button" icon="fa-check-square-o"
+                        groups="globalheal_finance_control.group_globalheal_finance_user"
+                        invisible="globalheal_finance_approval_count == 0">
+                    <field name="globalheal_finance_approval_count" widget="statinfo" string="Finance Approvals"/>
+                </button>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_submit_globalheal_finance_approval" type="object"
+                        string="Submit Finance Approval" class="btn-primary"
+                        groups="globalheal_finance_control.group_globalheal_finance_user"
+                        invisible="state != 'draft' or move_type not in ('in_invoice', 'out_refund') or globalheal_finance_approval_state == 'pending'"/>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="before">
+                <group string="GlobalHeal Finance Control"
+                       groups="globalheal_finance_control.group_globalheal_finance_user"
+                       invisible="move_type not in ('in_invoice', 'out_refund')">
+                    <field name="globalheal_finance_approval_state" readonly="1" widget="badge"/>
+                    <field name="globalheal_finance_request_reason" readonly="state != 'draft'"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

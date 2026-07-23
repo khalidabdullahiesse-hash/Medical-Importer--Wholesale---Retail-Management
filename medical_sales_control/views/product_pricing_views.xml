@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_medical_pricing" model="ir.ui.view">
+        <field name="name">product.template.form.medical.pricing</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet" position="before">
+                <header>
+                    <button name="action_submit_medical_pricing" type="object" string="Submit Pricing" class="btn-primary" invisible="medical_pricing_state not in ['draft', 'expired']"/>
+                    <button name="action_approve_medical_pricing" type="object" string="Approve Pricing" class="btn-primary" groups="medical_sales_control.group_medical_sales_commercial_approver" invisible="medical_pricing_state != 'pending'"/>
+                    <button name="action_expire_medical_pricing" type="object" string="Expire Pricing" groups="medical_sales_control.group_medical_sales_commercial_approver" invisible="medical_pricing_state != 'approved'"/>
+                    <field name="medical_pricing_state" widget="statusbar" statusbar_visible="draft,pending,approved,expired"/>
+                </header>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Sales Pricing" name="medical_sales_pricing">
+                    <group>
+                        <group string="Price Policy">
+                            <field name="list_price"/>
+                            <field name="medical_price_markup_percentage" help="Filled automatically from the company default; change it here only when this product needs a different markup."/>
+                            <field name="medical_suggested_sales_price" readonly="1"/>
+                            <field name="medical_suggested_margin" readonly="1"/>
+                            <button name="action_apply_medical_price_markup" type="object" string="Apply Markup to Sales Price" class="btn-secondary"/>
+                            <field name="max_retail_price"/>
+                            <field name="medical_minimum_margin"/>
+                            <field name="medical_pricing_state" widget="badge" readonly="1"/>
+                            <field name="medical_price_review_date"/>
+                        </group>
+                        <group string="Landed Cost" groups="medical_sales_control.group_medical_sales_customer_approver">
+                            <field name="standard_price" readonly="1"/>
+                            <field name="medical_cost_effective_date" readonly="1"/>
+                            <field name="medical_cost_source" readonly="1"/>
+                            <field name="medical_price_approved_by_id" readonly="1"/>
+                            <field name="medical_price_approved_date" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_list_medical_pricing" model="ir.ui.view">
+        <field name="name">product.template.list.medical.pricing</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="list_price" position="after">
+                <field name="medical_pricing_state" widget="badge" optional="show"/>
+                <field name="medical_price_review_date" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_pricelist_form_medical_channel" model="ir.ui.view">
+        <field name="name">product.pricelist.form.medical.channel</field>
+        <field name="model">product.pricelist</field>
+        <field name="inherit_id" ref="product.product_pricelist_view"/>
+        <field name="arch" type="xml">
+            <field name="company_id" position="after">
+                <field name="medical_controlled"/>
+                <field name="medical_pricing_channel" invisible="not medical_controlled"/>
+            </field>
+            <field name="date_end" position="after">
+                <field name="medical_contract_reference" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_pricelist_item_form_medical_contract" model="ir.ui.view">
+        <field name="name">product.pricelist.item.form.medical.contract</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="inherit_id" ref="product.product_pricelist_item_form_view"/>
+        <field name="arch" type="xml">
+            <field name="date_end" position="after">
+                <field name="medical_contract_reference"/>
+                <field name="medical_approved_by_id" groups="medical_sales_control.group_medical_sales_commercial_approver"/>
+            </field>
+        </field>
+    </record>
+</odoo>

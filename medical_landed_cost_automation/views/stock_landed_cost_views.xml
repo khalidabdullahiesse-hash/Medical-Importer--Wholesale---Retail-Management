@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_landed_cost_form_medical_shipment" model="ir.ui.view">
+        <field name="name">stock.landed.cost.form.medical.shipment</field>
+        <field name="model">stock.landed.cost</field>
+        <field name="inherit_id" ref="stock_landed_costs.view_stock_landed_cost_form"/>
+        <field name="arch" type="xml">
+            <field name="date" position="after">
+                <field name="medical_import_shipment_id" readonly="state != 'draft'"/>
+            </field>
+        </field>
+    </record>
+</odoo>
