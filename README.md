@@ -1,14 +1,14 @@
-# Medical Importer, Wholesale & Retail Management
+<p align="center">\n  <img src=".github/assets/project-banner.svg" alt="Animated Medical Importer ERP project banner" width="100%" />\n</p>\n\n# Medical Importer, Wholesale & Retail Management
 
 An Odoo 19 Community ERP for medical importers and distributors. It connects purchasing, shipment and customs tracking, controlled receiving, lot and expiry traceability, sales controls, CRM, and optional community accounting features in one Docker-based development environment.
 
-## Business problem
+## 🏥 Business problem
 
 Medical supply chains need more control than a standard purchase-and-sale flow. Imported products must be linked to purchase orders, tracked through shipment stages, received with batch and expiry data, held for review, and released only after approval. Sales teams also need controls around customer eligibility, stock quality, expiry, returns, and auditability.
 
 This repository implements those workflows as focused Odoo modules while retaining Odoo's standard purchase, inventory, accounting, CRM, and website models.
 
-## Core capabilities
+## ✨ Core capabilities
 
 - Purchase-order-linked medical import shipments
 - Shipment stages for in-transit, customs, quarantine, release, and closure
@@ -21,7 +21,7 @@ This repository implements those workflows as focused Odoo modules while retaini
 - Optional public website module
 - Docker Compose environment with PostgreSQL 16 and Odoo 19
 
-## Modules
+## 🧩 Modules
 
 | Module | Purpose |
 |---|---|
@@ -37,7 +37,7 @@ This repository implements those workflows as focused Odoo modules while retaini
 > [!IMPORTANT]
 > `medical_import_routing` and `medical_import_approval_gate` define alternative receipt-control approaches and must not be installed together. The modules include installation guards for this conflict.
 
-## Routed receiving workflow
+## 🔄 Routed receiving workflow
 
 The recommended routed approach uses Odoo's three-step receipt flow and creates the medical review after stock reaches the Medical Operation location.
 
@@ -55,7 +55,7 @@ flowchart TD
 
 The alternative approval-gate module keeps the normal warehouse route and blocks receipt validation until the linked medical operation is approved. See [MEDICAL_OPERATION_APPROACHES.md](MEDICAL_OPERATION_APPROACHES.md) for the implementation differences.
 
-## Requirements
+## ✅ Requirements
 
 - Git
 - Docker Desktop or Docker Engine with Docker Compose
@@ -63,7 +63,7 @@ The alternative approval-gate module keeps the normal warehouse route and blocks
 
 No local Odoo or PostgreSQL installation is required.
 
-## Docker quick start
+## 🐳 Docker quick start
 
 ```powershell
 git clone https://github.com/khalidabdullahiesse-hash/Medical-Importer--Wholesale---Retail-Management.git
@@ -76,7 +76,7 @@ Open <http://localhost:8070>. PostgreSQL data and the Odoo filestore are stored 
 
 The committed Compose and Odoo configuration use development credentials. Change all database and Odoo administrative credentials before any production deployment. Do not commit production passwords, database backups, customer exports, or environment files.
 
-## Installation order
+## 📦 Installation order
 
 On a new Odoo database:
 
@@ -93,7 +93,7 @@ On a new Odoo database:
 
 Odoo resolves each module's declared dependencies automatically, but this order makes the intended architecture explicit.
 
-## Updating an existing checkout
+## ♻️ Updating an existing checkout
 
 ```powershell
 git pull
@@ -104,7 +104,7 @@ docker compose up -d odoo
 
 For an approval-gate installation, replace `medical_import_routing` with `medical_import_approval_gate`. Stop the main Odoo service before upgrading modules if it is actively serving requests, and back up the database and filestore first.
 
-## Tests
+## 🧪 Tests
 
 The repository contains Odoo transaction tests for the custom modules. Use disposable database names and select the custom-module test tags.
 
@@ -120,7 +120,7 @@ Approval-gate approach:
 docker compose run --rm odoo odoo -d medical_repo_gate_test -i medical_base,medical_import_management,medical_import_approval_gate,medical_expiry_management --test-tags /medical_import_approval_gate --stop-after-init
 ```
 
-## Engineering skills demonstrated
+## 🎯 Engineering skills demonstrated
 
 - Translating regulated business processes into Odoo models and workflows
 - Extending purchase, stock, sales, CRM, accounting, website, and mail modules
@@ -129,15 +129,14 @@ docker compose run --rm odoo odoo -d medical_repo_gate_test -i medical_base,medi
 - Writing Odoo transaction tests for cross-module business behavior
 - Packaging Odoo and PostgreSQL for repeatable Docker development
 
-## Licensing and third-party software
+## ⚖️ Licensing and third-party software
 
 The custom module manifests declare the LGPL-3 license. The bundled Odoo Mates accounting add-ons are third-party LGPL-3 software. Their upstream repository and pinned source commit are recorded in [third_party_addons/odoomates_accounting/SOURCE.md](third_party_addons/odoomates_accounting/SOURCE.md).
 
 Odoo and PostgreSQL remain subject to their respective licenses. Review all applicable licenses before redistribution or production use.
 
-## Author
+## 👤 Author
 
 Khalid Abdullahi Isse
 
 [GitHub](https://github.com/khalidabdullahiesse-hash) · [LinkedIn](https://www.linkedin.com/in/khalid-abdullahi-isse-0461a3366)
-
