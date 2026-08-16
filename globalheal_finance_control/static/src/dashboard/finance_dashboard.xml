@@ -1,71 +1,320 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="globalheal_finance_control.FinanceDashboard">
-        <div class="o_globalheal_finance_dashboard h-100 overflow-auto">
+        <div class="o_globalheal_finance_dashboard h-100 overflow-auto"
+             data-testid="finance-dashboard">
             <div class="container-fluid p-3 p-lg-4">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                <header class="o_finance_header mb-4">
                     <div>
-                        <h1 class="h3 mb-1">Finance Dashboard</h1>
+                        <div class="o_finance_eyebrow">Management accounting</div>
+                        <h1 class="mb-1">Finance &amp; Medical Stock</h1>
                         <div class="text-muted" t-if="!state.loading">
-                            <t t-out="state.data.company_name"/> - <t t-out="state.data.month_label"/>
+                            <t t-out="state.data.company_name"/> · <t t-out="state.data.period.label"/>
                         </div>
                     </div>
-                    <button class="btn btn-outline-secondary" type="button" t-on-click="loadData">
-                        <i class="fa fa-refresh me-1"/> Refresh
-                    </button>
+                    <div class="o_finance_filters">
+                        <label>
+                            <span>Period</span>
+                            <select class="form-select" t-att-value="state.options.period"
+                                    data-testid="period-filter"
+                                    t-on-change="(event) => this.onFilterChange('period', event)">
+                                <option value="today">Today</option>
+                                <option value="week">This week</option>
+                                <option value="month">This month</option>
+                                <option value="year">This year</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </label>
+                        <label t-if="state.options.period === 'custom'">
+                            <span>From</span>
+                            <input class="form-control" type="date" t-att-value="state.options.date_from"
+                                   t-on-change="(event) => this.onFilterChange('date_from', event)"/>
+                        </label>
+                        <label t-if="state.options.period === 'custom'">
+                            <span>To</span>
+                            <input class="form-control" type="date" t-att-value="state.options.date_to"
+                                   t-on-change="(event) => this.onFilterChange('date_to', event)"/>
+                        </label>
+                        <label t-if="!state.loading">
+                            <span>Warehouse</span>
+                            <select class="form-select" t-att-value="state.options.warehouse_id"
+                                    data-testid="warehouse-filter"
+                                    t-on-change="(event) => this.onFilterChange('warehouse_id', event)">
+                                <option value="" t-att-selected="!state.options.warehouse_id">All warehouses</option>
+                                <t t-foreach="state.data.filters.warehouses" t-as="warehouse" t-key="warehouse.id">
+                                    <option t-att-value="warehouse.id"
+                                            t-att-selected="warehouse.id === state.options.warehouse_id"
+                                            t-out="warehouse.name"/>
+                                </t>
+                            </select>
+                        </label>
+                        <label t-if="!state.loading">
+                            <span>Currency</span>
+                            <select class="form-select" t-att-value="state.options.currency_id"
+                                    data-testid="currency-filter"
+                                    t-on-change="(event) => this.onFilterChange('currency_id', event)">
+                                <t t-foreach="state.data.filters.currencies" t-as="currency" t-key="currency.id">
+                                    <option t-att-value="currency.id"
+                                            t-att-selected="currency.id === state.options.currency_id"
+                                            t-out="currency.name"/>
+                                </t>
+                            </select>
+                        </label>
+                        <button class="btn btn-outline-secondary o_refresh" type="button" t-on-click="loadData"
+                                title="Refresh dashboard">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                    </div>
+                </header>
+
+                <div t-if="state.loading" class="o_finance_loading">
+                    <i class="fa fa-spinner fa-spin fa-2x"/>
+                    <span>Reading posted ledgers and current stock valuation…</span>
                 </div>
-                <div t-if="state.loading" class="d-flex justify-content-center py-5">
-                    <i class="fa fa-spinner fa-spin fa-2x text-primary"/>
-                </div>
+
                 <t t-else="">
-                    <section class="mb-4">
-                        <h2 class="h5 mb-3">Needs Attention</h2>
-                        <div class="row g-3">
-                            <t t-foreach="[
-                                ['pending_finance_approvals', 'Finance Approvals', state.data.attention.pending_finance_approvals, 'fa-check-square-o'],
-                                ['draft_vendor_bills', 'Draft Vendor Bills', state.data.attention.draft_vendor_bills, 'fa-file-text-o'],
-                                ['draft_credit_notes', 'Draft Credit Notes', state.data.attention.draft_credit_notes, 'fa-reply'],
-                                ['draft_landed_costs', 'Draft Landed Costs', state.data.attention.draft_landed_costs, 'fa-ship']
-                            ]" t-as="card" t-key="card[0]">
-                                <div class="col-12 col-sm-6 col-xl-3">
-                                    <button type="button" class="o_finance_kpi_card o_attention w-100 text-start" t-on-click="() => this.openQueue(card[0])">
-                                        <span class="o_kpi_icon"><i t-attf-class="fa #{card[3]}"/></span>
-                                        <span class="o_kpi_value" t-out="card[2]"/>
-                                        <span class="o_kpi_label" t-out="card[1]"/>
+                    <section class="o_kpi_grid mb-4">
+                        <button class="o_finance_kpi o_revenue" type="button"
+                                data-testid="kpi-sales">
+                            <span class="o_kpi_label">Sales revenue</span>
+                            <strong t-out="formatMoney(state.data.kpis.sales)"/>
+                            <small>Posted income</small>
+                        </button>
+                        <button class="o_finance_kpi o_profit" type="button"
+                                data-testid="kpi-gross-profit">
+                            <span class="o_kpi_label">Gross profit</span>
+                            <strong t-out="formatMoney(state.data.kpis.gross_profit)"/>
+                            <small><t t-out="formatPercent(state.data.kpis.gross_margin)"/> margin</small>
+                        </button>
+                        <button class="o_finance_kpi o_profit" type="button"
+                                data-testid="kpi-net-profit">
+                            <span class="o_kpi_label">Net profit</span>
+                            <strong t-out="formatMoney(state.data.kpis.net_profit)"/>
+                            <small>After operating expenses</small>
+                        </button>
+                        <button class="o_finance_kpi o_cash" type="button"
+                                data-testid="kpi-cash">
+                            <span class="o_kpi_label">Cash available</span>
+                            <strong t-out="formatMoney(state.data.kpis.cash)"/>
+                            <small>Posted cash journals</small>
+                        </button>
+                        <button class="o_finance_kpi o_cash" type="button"
+                                data-testid="kpi-bank">
+                            <span class="o_kpi_label">Bank balance</span>
+                            <strong t-out="formatMoney(state.data.kpis.bank)"/>
+                            <small>Posted bank journals</small>
+                        </button>
+                        <button class="o_finance_kpi o_receivable" type="button"
+                                data-testid="kpi-receivables"
+                                t-on-click="() => this.openQueue('open_receivables')">
+                            <span class="o_kpi_label">Receivables</span>
+                            <strong t-out="formatMoney(state.data.kpis.receivables)"/>
+                            <small><t t-out="formatMoney(state.data.kpis.overdue_receivables)"/> overdue</small>
+                        </button>
+                        <button class="o_finance_kpi o_payable" type="button"
+                                data-testid="kpi-payables"
+                                t-on-click="() => this.openQueue('open_payables')">
+                            <span class="o_kpi_label">Payables</span>
+                            <strong t-out="formatMoney(state.data.kpis.payables)"/>
+                            <small>Unpaid supplier bills</small>
+                        </button>
+                        <button class="o_finance_kpi o_inventory" type="button"
+                                data-testid="kpi-inventory"
+                                t-on-click="() => this.openQueue('inventory')">
+                            <span class="o_kpi_label">Inventory value</span>
+                            <strong t-out="formatMoney(state.data.kpis.inventory_value)"/>
+                            <small t-out="state.data.inventory.valuation_basis"/>
+                        </button>
+                    </section>
+
+                    <div class="row g-4 mb-4">
+                        <section class="col-12 col-xxl-8">
+                            <div class="o_finance_panel h-100">
+                                <div class="o_panel_header">
+                                    <div>
+                                        <h2>Revenue, cost &amp; profit</h2>
+                                        <p>Sales and profit are shown together from posted entries.</p>
+                                    </div>
+                                    <span class="o_panel_badge"><t t-out="formatPercent(state.data.kpis.gross_margin)"/> GM</span>
+                                </div>
+                                <div class="o_trend_chart" t-if="state.data.profitability.trends.length">
+                                    <t t-foreach="state.data.profitability.trends" t-as="point" t-key="point.label">
+                                        <div class="o_trend_group">
+                                            <div class="o_trend_bars">
+                                                <span class="o_bar o_sales" t-att-style="barWidth(point.sales, state.data.profitability.trends, 'sales')" t-att-title="formatMoney(point.sales)"/>
+                                                <span class="o_bar o_cogs" t-att-style="barWidth(point.cogs, state.data.profitability.trends, 'sales')" t-att-title="formatMoney(point.cogs)"/>
+                                                <span class="o_bar o_net" t-att-style="barWidth(point.net_profit, state.data.profitability.trends, 'sales')" t-att-title="formatMoney(point.net_profit)"/>
+                                            </div>
+                                            <span class="o_trend_label" t-out="point.label"/>
+                                        </div>
+                                    </t>
+                                </div>
+                                <div class="o_empty_state" t-else="">No posted profit-and-loss entries in this period.</div>
+                                <div class="o_chart_legend">
+                                    <span><i class="o_dot o_sales"/> Revenue</span>
+                                    <span><i class="o_dot o_cogs"/> COGS</span>
+                                    <span><i class="o_dot o_net"/> Net profit</span>
+                                </div>
+                            </div>
+                        </section>
+                        <aside class="col-12 col-xxl-4">
+                            <div class="o_finance_panel h-100">
+                                <div class="o_panel_header"><div><h2>Action required</h2><p>Click an alert to resolve its records.</p></div></div>
+                                <div class="o_alert_list">
+                                    <button t-foreach="state.data.alerts" t-as="alert" t-key="alert.key"
+                                            type="button" t-att-class="alertClass(alert.severity)"
+                                            t-on-click="() => this.openAlert(alert)">
+                                        <span t-out="alert.label"/>
+                                        <strong t-out="alert.count"/>
                                     </button>
                                 </div>
-                            </t>
-                        </div>
-                    </section>
+                            </div>
+                        </aside>
+                    </div>
+
                     <div class="row g-4 mb-4">
                         <section class="col-12 col-xl-6">
-                            <h2 class="h5 mb-3">Receivables</h2>
-                            <button type="button" class="o_finance_panel w-100 text-start" t-on-click="() => this.openQueue('open_receivables')">
-                                <div class="o_metric_line"><span>Open receivables</span><strong t-out="formatMoney(state.data.receivables.open)"/></div>
-                                <div class="o_metric_line o_overdue"><span>Overdue</span><strong t-out="formatMoney(state.data.receivables.overdue)"/></div>
-                                <div class="o_metric_line"><span>Due next 30 days</span><strong t-out="formatMoney(state.data.receivables.due_next_30)"/></div>
-                            </button>
+                            <div class="o_finance_panel h-100">
+                                <div class="o_panel_header">
+                                    <div><h2>Receivable ageing</h2><p>Customer credit exposure by maturity.</p></div>
+                                    <button class="btn btn-sm btn-link" t-on-click="() => this.openQueue('overdue_receivables')">Open overdue</button>
+                                </div>
+                                <div class="o_ageing">
+                                    <div t-foreach="state.data.receivables.ageing" t-as="bucket" t-key="bucket.key" class="o_ageing_row">
+                                        <span t-out="bucket.label"/>
+                                        <div class="o_ageing_track"><i t-att-style="barWidth(bucket.amount, state.data.receivables.ageing)"/></div>
+                                        <strong t-out="formatMoney(bucket.amount)"/>
+                                    </div>
+                                </div>
+                            </div>
                         </section>
                         <section class="col-12 col-xl-6">
-                            <h2 class="h5 mb-3">Payables</h2>
-                            <button type="button" class="o_finance_panel w-100 text-start" t-on-click="() => this.openQueue('open_payables')">
-                                <div class="o_metric_line"><span>Open payables</span><strong t-out="formatMoney(state.data.payables.open)"/></div>
-                                <div class="o_metric_line o_overdue"><span>Overdue</span><strong t-out="formatMoney(state.data.payables.overdue)"/></div>
-                                <div class="o_metric_line"><span>Open items</span><strong t-out="state.data.payables.count"/></div>
-                            </button>
+                            <div class="o_finance_panel h-100">
+                                <div class="o_panel_header"><div><h2>Payable ageing</h2><p>Supplier obligations by maturity.</p></div></div>
+                                <div class="o_ageing o_payable_ageing">
+                                    <div t-foreach="state.data.payables.ageing" t-as="bucket" t-key="bucket.key" class="o_ageing_row">
+                                        <span t-out="bucket.label"/>
+                                        <div class="o_ageing_track"><i t-att-style="barWidth(bucket.amount, state.data.payables.ageing)"/></div>
+                                        <strong t-out="formatMoney(bucket.amount)"/>
+                                    </div>
+                                </div>
+                            </div>
                         </section>
                     </div>
-                    <section>
-                        <h2 class="h5 mb-3">This Month</h2>
-                        <div class="row g-3">
-                            <div class="col-12 col-md-4"><div class="o_finance_summary"><span>Invoiced sales</span><strong t-out="formatMoney(state.data.month.invoiced_sales)"/></div></div>
-                            <div class="col-12 col-md-4"><div class="o_finance_summary"><span>Customer receipts</span><strong t-out="formatMoney(state.data.month.customer_receipts)"/></div></div>
-                            <div class="col-12 col-md-4"><div class="o_finance_summary"><span>Supplier payments</span><strong t-out="formatMoney(state.data.month.supplier_payments)"/></div></div>
-                        </div>
-                    </section>
+
+                    <div class="row g-4 mb-4">
+                        <section class="col-12 col-xl-7">
+                            <div class="o_finance_panel h-100">
+                                <div class="o_panel_header"><div><h2>Medical stock financial exposure</h2><p>Current on-hand value, including quality and expiry risks.</p></div></div>
+                                <div class="o_stock_status">
+                                    <div><span>Available</span><strong t-out="formatMoney(state.data.inventory.available_value)"/></div>
+                                    <div class="o_warning"><span>Quarantine</span><strong t-out="formatMoney(state.data.inventory.quarantine_value)"/></div>
+                                    <div class="o_danger"><span>Rejected</span><strong t-out="formatMoney(state.data.inventory.rejected_value)"/></div>
+                                    <div class="o_danger"><span>Recalled</span><strong t-out="formatMoney(state.data.inventory.recalled_value)"/></div>
+                                    <div class="o_danger"><span>Expired</span><strong t-out="formatMoney(state.data.inventory.expired_value)"/></div>
+                                    <div class="o_warning"><span>Near expiry</span><strong t-out="formatMoney(state.data.inventory.near_expiry_value)"/></div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table o_finance_table">
+                                        <thead><tr><th>Expiry period</th><th class="text-end">Quantity</th><th class="text-end">Stock value</th></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="state.data.inventory.expiry" t-as="bucket" t-key="bucket.label">
+                                                <td t-out="bucket.label"/>
+                                                <td class="text-end" t-out="bucket.quantity.toLocaleString()"/>
+                                                <td class="text-end fw-semibold" t-out="formatMoney(bucket.value)"/>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="col-12 col-xl-5">
+                            <div class="o_finance_panel h-100">
+                                <div class="o_panel_header"><div><h2>Inventory by category</h2><p>Top categories by current stock value.</p></div></div>
+                                <div class="o_ranked_bars">
+                                    <div t-foreach="state.data.inventory.categories" t-as="category" t-key="category.name">
+                                        <div><span t-out="category.name"/><strong t-out="formatMoney(category.value)"/></div>
+                                        <i t-att-style="barWidth(category.value, state.data.inventory.categories, 'value')"/>
+                                    </div>
+                                </div>
+                                <div class="o_empty_state" t-if="!state.data.inventory.categories.length">No positive internal stock.</div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <section class="col-12 col-xl-6">
+                            <div class="o_finance_panel h-100">
+                                <div class="o_panel_header"><div><h2>Import &amp; landed costs</h2><p>Shipment exposure and allocation variance.</p></div>
+                                    <button class="btn btn-sm btn-link" t-on-click="() => this.openQueue('landed_costs')">Open landed costs</button>
+                                </div>
+                                <div class="o_import_grid">
+                                    <div><span>Open shipments</span><strong t-out="state.data.imports.open_shipments"/></div>
+                                    <div><span>In transit</span><strong t-out="state.data.imports.in_transit"/></div>
+                                    <div><span>Estimated costs</span><strong t-out="formatMoney(state.data.imports.estimated_cost)"/></div>
+                                    <div><span>Actual landed costs</span><strong t-out="formatMoney(state.data.imports.actual_landed_cost)"/></div>
+                                    <div><span>Variance</span><strong t-att-class="state.data.imports.variance > 0 ? 'text-danger' : 'text-success'" t-out="formatMoney(state.data.imports.variance)"/></div>
+                                    <div><span>Not allocated</span><strong t-out="formatMoney(state.data.imports.unallocated)"/></div>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="col-12 col-xl-6">
+                            <div class="o_finance_panel h-100">
+                                <div class="o_panel_header"><div><h2>Cash-flow outlook</h2><p>Current liquidity plus invoices and bills due within 30 days.</p></div></div>
+                                <div class="o_cash_projection">
+                                    <div><span>Cash + bank now</span><strong t-out="formatMoney(state.data.kpis.cash + state.data.kpis.bank)"/></div>
+                                    <div><span>Customer receipts in period</span><strong class="text-success" t-out="formatMoney(state.data.cash_flow.customer_receipts)"/></div>
+                                    <div><span>Supplier payments in period</span><strong class="text-danger" t-out="formatMoney(state.data.cash_flow.supplier_payments)"/></div>
+                                    <div class="o_projection_total"><span>Projected 30-day liquidity</span><strong t-out="formatMoney(state.data.cash_flow.projected_30)"/></div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="row g-4">
+                        <section class="col-12 col-xl-7">
+                            <div class="o_finance_panel h-100">
+                                <div class="o_panel_header"><div><h2>Profit by product category</h2><p>Posted sales with current product cost for operational margin review.</p></div></div>
+                                <div class="table-responsive">
+                                    <table class="table o_finance_table">
+                                        <thead><tr><th>Category</th><th class="text-end">Sales</th><th class="text-end">Cost</th><th class="text-end">Profit</th><th class="text-end">Margin</th></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="state.data.profitability.categories" t-as="category" t-key="category.name">
+                                                <td t-out="category.name"/>
+                                                <td class="text-end" t-out="formatMoney(category.sales)"/>
+                                                <td class="text-end" t-out="formatMoney(category.cost)"/>
+                                                <td class="text-end fw-semibold" t-out="formatMoney(category.profit)"/>
+                                                <td class="text-end" t-out="formatPercent(category.margin)"/>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="o_empty_state" t-if="!state.data.profitability.categories.length">No posted product sales in this period.</div>
+                            </div>
+                        </section>
+                        <section class="col-12 col-xl-5">
+                            <div class="o_finance_panel h-100">
+                                <div class="o_panel_header"><div><h2>Top debtors</h2><p>Customers with the largest open balances.</p></div></div>
+                                <div class="table-responsive">
+                                    <table class="table o_finance_table">
+                                        <thead><tr><th>Customer</th><th class="text-end">Debt</th><th class="text-end">Overdue</th><th class="text-end">Oldest</th></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="state.data.receivables.top_debtors" t-as="debtor" t-key="debtor.id"
+                                                class="o_clickable" t-on-click="() => this.openPartner(debtor.id)">
+                                                <td t-out="debtor.name"/>
+                                                <td class="text-end fw-semibold" t-out="formatMoney(debtor.total)"/>
+                                                <td class="text-end text-danger" t-out="formatMoney(debtor.overdue)"/>
+                                                <td class="text-end"><t t-out="debtor.oldest"/>d</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="o_empty_state" t-if="!state.data.receivables.top_debtors.length">No open customer balances.</div>
+                            </div>
+                        </section>
+                    </div>
                 </t>
             </div>
         </div>
     </t>
 </templates>
-

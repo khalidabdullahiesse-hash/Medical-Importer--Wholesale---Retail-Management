@@ -47,6 +47,24 @@
             <xpath expr="//field[@name='line_ids']//field[@name='manufacturing_date']" position="attributes">
                 <attribute name="string">Issue / Manufacturing Date</attribute>
             </xpath>
+            <xpath expr="//field[@name='currency_id']" position="attributes">
+                <attribute name="readonly">purchase_id</attribute>
+            </xpath>
+            <xpath expr="//field[@name='goods_value']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="help">Calculated automatically from shipment quantity × purchase unit price.</attribute>
+            </xpath>
+            <xpath expr="//field[@name='other_landed_cost']" position="after">
+                <field name="landed_costs_confirmed"
+                       widget="boolean_toggle"
+                       readonly="state in ('quarantine', 'released', 'closed', 'cancelled')"/>
+                <div class="text-muted">
+                    Goods Value and Total Landed Cost are automatic. Freight,
+                    insurance, duty, and other charges are also copied from matching
+                    landed-cost lines on the linked purchase order. Enter any remaining
+                    charges, then confirm the costs; zero means that charge does not apply.
+                </div>
+            </xpath>
         </field>
     </record>
 </odoo>

@@ -1,5 +1,5 @@
 from odoo import Command, fields
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
@@ -96,20 +96,59 @@ class TestShipmentWorkflow(TransactionCase):
             if picking is not None:
                 values["picking_id"] = picking.id
             shipment.write(values)
-            return shipment
-        values = {
-            "supplier_id": (order.partner_id if order else self.supplier).id,
-            "state": state,
-            "picking_id": picking.id if picking else False,
-        }
+        else:
+            values = {
+                "supplier_id": (order.partner_id if order else self.supplier).id,
+                "state": state,
+                "picking_id": picking.id if picking else False,
+            }
+            if order:
+                values.update(
+                    {
+                        "purchase_id": order.id,
+                        "purchase_order_ids": [Command.link(order.id)],
+                    }
+                )
+            shipment = self.env["medical.import.shipment"].create(values)
         if order:
-            values.update(
+            shipment.write(
                 {
-                    "purchase_id": order.id,
-                    "purchase_order_ids": [Command.link(order.id)],
+                    "country_of_origin_id": self.env.ref("base.ke").id,
+                    "transport_mode": "air",
+                    "airway_bill": "TEST-AWB-001",
+                    "freight_forwarder_id": self.supplier.id,
+                    "departure_date": "2026-07-01",
+                    "expected_arrival_date": "2026-07-10",
+                    "arrival_date": "2026-07-10",
+                    "commercial_invoice": "TEST-CI-001",
+                    "clearing_agent_id": self.supplier.id,
+                    "import_permit_number": "TEST-PERMIT-001",
+                    "permit_issue_date": "2026-06-01",
+                    "permit_expiry_date": "2027-06-01",
+                    "customs_entry_number": "TEST-CUSTOMS-001",
+                    "customs_clearance_date": "2026-07-11",
+                    "landed_costs_confirmed": True,
+                    "document_ids": [
+                        Command.create(
+                            {
+                                "name": "Test Import Permit",
+                                "document_type": "import_permit",
+                                "reference": "TEST-PERMIT-001",
+                            }
+                        )
+                    ],
                 }
             )
-        return self.env["medical.import.shipment"].create(values)
+            shipment.line_ids.write(
+                {
+                    "batch_number": "TEST-BATCH-001",
+                    "manufacturing_date": "2026-01-01",
+                    "expiry_date": "2027-12-31",
+                    "coa_received": True,
+                    "registration_verified": True,
+                }
+            )
+        return shipment
 
     def _messages_for(self, record):
         return self.env["mail.message"].search(
@@ -234,7 +273,8 @@ class TestShipmentWorkflow(TransactionCase):
                 )
 
     def test_next_stage_advances_one_step_and_released_requires_close(self):
-        shipment = self._create_shipment()
+        order = self._create_purchase_order()
+        shipment = self._create_shipment(order, picking=self._receipt(order))
 
         for expected_state in ("in_transit", "customs", "quarantine", "released"):
             shipment.action_next_stage()
@@ -243,6 +283,27 @@ class TestShipmentWorkflow(TransactionCase):
         with self.assertRaisesRegex(UserError, "cannot advance"):
             shipment.action_next_stage()
         self.assertEqual(shipment.state, "released")
+
+    def test_next_stage_lists_missing_important_data(self):
+        shipment = self._create_shipment()
+
+        with self.assertRaises(UserError) as error:
+            shipment.action_in_transit()
+
+        self.assertIn("Linked Purchase Order", str(error.exception))
+        self.assertIn("Country of Origin", str(error.exception))
+        self.assertIn("Shipment Products", str(error.exception))
+        self.assertEqual(shipment.state, "draft")
+
+    def test_goods_value_and_purchase_values_are_filled_automatically(self):
+        order = self._create_purchase_order(quantity=7.0)
+        shipment = order.import_shipment_ids
+
+        self.assertEqual(shipment.currency_id, order.currency_id)
+        self.assertEqual(shipment.supplier_id, order.partner_id)
+        self.assertEqual(shipment.picking_id, self._receipt(order))
+        self.assertAlmostEqual(shipment.goods_value, 70.0)
+        self.assertEqual(shipment.total_landed_cost, 70.0)
 
     def test_close_requires_released_state(self):
         shipment = self._create_shipment()
@@ -336,6 +397,22 @@ class TestShipmentWorkflow(TransactionCase):
         self.assertEqual(shipment.picking_id.move_line_ids.lot_id, lot)
         self.assertEqual(shipment.picking_id.state, "done")
 
+    def test_expiry_date_before_manufacturing_date_is_rejected_on_entry(self):
+        order = self._create_purchase_order()
+        shipment = self._create_shipment(order, picking=self._receipt(order))
+
+        with self.assertRaisesRegex(
+            ValidationError,
+            "cannot be before Manufacturing Date",
+        ):
+            shipment.line_ids.write(
+                {
+                    "batch_number": "REVERSED-DATES",
+                    "manufacturing_date": "2026-07-30",
+                    "expiry_date": "2026-07-26",
+                }
+            )
+
     def test_near_expiry_confirmation_preserves_batch_and_closes_shipment(self):
         tracked_product = self.env["product.product"].create(
             {
@@ -382,6 +459,11 @@ class TestShipmentWorkflow(TransactionCase):
         action = shipment.action_close_shipment()
 
         self.assertEqual(action["res_model"], "expiry.picking.confirmation")
+        import_category = self.env.ref(
+            "medical_import_management.product_category_medical_import"
+        ).with_company(shipment.picking_id.company_id)
+        self.assertEqual(tracked_product.categ_id, import_category)
+        self.assertEqual(tracked_product.cost_method, "average")
         self.assertEqual(shipment.state, "released")
         self.assertNotEqual(shipment.picking_id.state, "done")
         self.assertEqual(
@@ -396,6 +478,7 @@ class TestShipmentWorkflow(TransactionCase):
 
         self.assertEqual(shipment.picking_id.state, "done")
         self.assertEqual(shipment.state, "closed")
+        self.assertEqual(tracked_product.cost_method, "average")
         self.assertEqual(
             shipment.picking_id.move_line_ids.lot_id.name,
             "SUPPLIER-NEAR-EXPIRY",
@@ -454,6 +537,13 @@ class TestShipmentWorkflow(TransactionCase):
         self.assertNotEqual(receipt.state, "done")
 
     def test_close_fully_validates_receipt_updates_quant_and_posts_message(self):
+        category = self.env["product.category"].create(
+            {
+                "name": "Imported Standard Cost Test",
+                "property_cost_method": "standard",
+            }
+        )
+        self.product.categ_id = category
         order = self._create_purchase_order()
         receipt = self._receipt(order)
         shipment = self._create_shipment(order, state="released", picking=receipt)
@@ -461,6 +551,7 @@ class TestShipmentWorkflow(TransactionCase):
 
         action = shipment.action_close_shipment()
 
+        self.assertEqual(category.property_cost_method, "average")
         self.assertEqual(receipt.state, "done", action)
         for move in receipt.move_ids:
             self.assertEqual(move.quantity, move.product_uom_qty)
@@ -521,14 +612,15 @@ class TestShipmentWorkflow(TransactionCase):
         self.assertEqual(receipt.move_ids.quantity, 10.0)
         self.assertEqual(self._quantity_at(receipt.location_dest_id), 10.0)
 
-    def test_manual_shipment_without_po_closes_when_picking_is_linked(self):
+    def test_manual_shipment_without_po_cannot_close(self):
         order = self._create_purchase_order()
         receipt = self._receipt(order)
         order.import_shipment_ids.unlink()
         shipment = self._create_shipment(state="released", picking=receipt)
 
-        shipment.action_close_shipment()
+        with self.assertRaisesRegex(UserError, "Linked Purchase Order"):
+            shipment.action_close_shipment()
 
         self.assertFalse(shipment.purchase_id)
-        self.assertEqual(shipment.state, "closed")
-        self.assertEqual(receipt.state, "done")
+        self.assertEqual(shipment.state, "released")
+        self.assertNotEqual(receipt.state, "done")

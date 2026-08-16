@@ -5,7 +5,29 @@
         <field name="tag">globalheal_finance_control.dashboard</field>
     </record>
     <menuitem id="menu_globalheal_finance_dashboard" name="Finance Dashboard"
-              parent="account.menu_finance" action="action_globalheal_finance_dashboard"
+              parent="account.menu_finance_reports" action="action_globalheal_finance_dashboard"
               sequence="1" groups="globalheal_finance_control.group_globalheal_finance_user"/>
-</odoo>
 
+    <!-- Make the medical finance dashboard the Accounting app landing page. -->
+    <record id="account.menu_board_journal_1" model="ir.ui.menu">
+        <field name="action" ref="action_globalheal_finance_dashboard"/>
+        <field name="group_ids"
+               eval="[(6, 0, [ref('globalheal_finance_control.group_globalheal_finance_user')])]"/>
+    </record>
+
+    <!-- Transfer Accounting's canonical route to the medical dashboard. -->
+    <record id="account.open_account_journal_dashboard_kanban"
+            model="ir.actions.act_window">
+        <field name="path">accounting-journal-dashboard</field>
+    </record>
+    <record id="action_globalheal_finance_dashboard"
+            model="ir.actions.client">
+        <field name="path">accounting</field>
+    </record>
+
+    <!-- Preserve direct access to Odoo's original journal dashboard. -->
+    <menuitem id="menu_globalheal_journal_dashboard" name="Journal Dashboard"
+              parent="account.menu_finance"
+              action="account.open_account_journal_dashboard_kanban"
+              sequence="2" groups="account.group_account_user"/>
+</odoo>

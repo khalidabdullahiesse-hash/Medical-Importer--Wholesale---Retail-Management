@@ -1,7 +1,7 @@
 {
     "name": "Medical Import Management",
     "summary": "Connect medical imports to Odoo purchases and inventory lots",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Inventory/Purchase",
     "license": "LGPL-3",
     "author": "Medical Importer",
@@ -16,6 +16,7 @@
     ],
     "data": [
         "security/ir.model.access.csv",
+        "data/product_category_data.xml",
         "views/medical_import_views.xml",
         "views/medical_import_shipment_views.xml",
     ],

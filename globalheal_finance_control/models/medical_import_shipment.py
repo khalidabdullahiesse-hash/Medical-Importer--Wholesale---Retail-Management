@@ -58,10 +58,17 @@ class MedicalImportShipment(models.Model):
 
     def _globalheal_create_landed_cost(self):
         self.ensure_one()
+        if self.state != "closed":
+            raise ValidationError(
+                _("Close the shipment first. Closing posts the linked receipt "
+                  "and calculates one draft landed cost for Finance.")
+            )
         if not self.picking_id or self.picking_id.state != "done":
             raise ValidationError(
                 _("Complete the linked import receipt before calculating landed cost.")
             )
+        self._prepare_import_product_costing()
+        self._check_import_landed_cost_eligibility()
         existing = self.globalheal_landed_cost_ids.filtered(
             lambda cost: cost.state in ("draft", "done")
         )[:1]

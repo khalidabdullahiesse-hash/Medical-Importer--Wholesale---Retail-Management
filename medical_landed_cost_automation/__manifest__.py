@@ -1,7 +1,7 @@
 {
     "name": "Medical Landed Cost Automation",
     "summary": "Automatic shipment landed-cost allocation and product costing",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Inventory/Inventory",
     "license": "LGPL-3",
     "author": "Medical Importer",

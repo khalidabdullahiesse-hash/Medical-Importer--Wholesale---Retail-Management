@@ -13,10 +13,25 @@ class MedicalImportShipment(models.Model):
     medical_landed_cost_count = fields.Integer(
         compute="_compute_medical_landed_cost_count"
     )
+    medical_landed_cost_managed_by_finance = fields.Boolean(
+        compute="_compute_medical_landed_cost_managed_by_finance"
+    )
 
     def _compute_medical_landed_cost_count(self):
         for shipment in self:
-            shipment.medical_landed_cost_count = len(shipment.medical_landed_cost_ids)
+            if "globalheal_landed_cost_ids" in shipment._fields:
+                shipment.medical_landed_cost_count = len(
+                    shipment.globalheal_landed_cost_ids
+                )
+            else:
+                shipment.medical_landed_cost_count = len(
+                    shipment.medical_landed_cost_ids
+                )
+
+    def _compute_medical_landed_cost_managed_by_finance(self):
+        managed_by_finance = "globalheal_landed_cost_ids" in self._fields
+        for shipment in self:
+            shipment.medical_landed_cost_managed_by_finance = managed_by_finance
 
     def _medical_company_cost(self, amount):
         self.ensure_one()
@@ -53,8 +68,17 @@ class MedicalImportShipment(models.Model):
 
     def _medical_create_landed_cost(self):
         self.ensure_one()
+        if "globalheal_landed_cost_ids" in self._fields:
+            return self._globalheal_create_landed_cost()
+        if self.state != "closed":
+            raise ValidationError(
+                _("Close the shipment first. Closing posts the linked receipt, "
+                  "then landed cost can be calculated.")
+            )
         if not self.picking_id or self.picking_id.state != "done":
             raise ValidationError(_("Complete the linked receipt before calculating landed cost."))
+        self._prepare_import_product_costing()
+        self._check_import_landed_cost_eligibility()
         existing = self.medical_landed_cost_ids.filtered(
             lambda cost: cost.state in ("draft", "done")
         )[:1]
@@ -143,6 +167,8 @@ class MedicalImportShipment(models.Model):
 
     def _mark_closed_after_receipt(self):
         result = super()._mark_closed_after_receipt()
+        if "globalheal_landed_cost_ids" in self._fields:
+            return result
         for shipment in self.filtered(lambda item: item.state == "closed"):
             company = shipment.picking_id.company_id
             has_charges = any(
@@ -173,6 +199,8 @@ class MedicalImportShipment(models.Model):
 
     def action_view_medical_landed_costs(self):
         self.ensure_one()
+        if "globalheal_landed_cost_ids" in self._fields:
+            return self.action_view_globalheal_landed_costs()
         return {
             "type": "ir.actions.act_window",
             "name": _("Landed Costs"),

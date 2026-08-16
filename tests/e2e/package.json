@@ -1,0 +1,10 @@
+{
+  "name": "globalheal-odoo-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
+  }
+}

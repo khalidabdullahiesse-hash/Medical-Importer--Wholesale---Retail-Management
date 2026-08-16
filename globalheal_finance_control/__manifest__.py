@@ -1,12 +1,11 @@
 {
     "name": "GlobalHeal Finance Control",
     "summary": "Finance approvals, payment control, landed costs, and accounting visibility",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.3",
     "category": "Accounting",
     "license": "LGPL-3",
     "author": "GlobalHeal",
     "depends": [
-        "l10n_et",
         "account",
         "purchase_stock",
         "sale_stock",
@@ -37,8 +36,6 @@
             "globalheal_finance_control/static/src/dashboard/finance_dashboard.scss",
         ],
     },
-    "pre_init_hook": "pre_init_hook",
-    "post_init_hook": "post_init_hook",
     "installable": True,
     "application": False,
 }

@@ -14,10 +14,14 @@
                 </button>
             </xpath>
             <xpath expr="//page[.//field[@name='freight_cost']]/group" position="after">
+                <div class="alert alert-info" role="status" invisible="state == 'closed'">
+                    Enter the import charges, release the shipment, then click Close.
+                    Closing posts the receipt and calculates one draft landed cost for Finance.
+                </div>
                 <button name="action_create_globalheal_landed_cost" type="object"
-                        string="Create Landed Cost" class="btn-primary"
+                        string="Calculate Landed Cost" class="btn-primary"
                         groups="globalheal_finance_control.group_globalheal_finance_user"
-                        invisible="not picking_id or state not in ('released', 'closed')"/>
+                        invisible="not picking_id or state != 'closed' or globalheal_landed_cost_count != 0"/>
                 <field name="globalheal_landed_cost_ids" readonly="1">
                     <list>
                         <field name="name"/>

@@ -13,6 +13,23 @@ class MedicalImportShipmentLine(models.Model):
     expiry_date = fields.Date(required=False)
     unit_price = fields.Monetary(currency_field="currency_id")
 
+    @api.constrains("manufacturing_date", "expiry_date")
+    def _check_medical_date_order(self):
+        for line in self:
+            if not line.manufacturing_date or not line.expiry_date:
+                continue
+            if line.expiry_date < line.manufacturing_date:
+                raise ValidationError(
+                    _(
+                        "Expiry Date %(expiry)s for %(product)s, batch %(batch)s "
+                        "cannot be before Manufacturing Date %(manufacturing)s.",
+                        expiry=line.expiry_date,
+                        product=line.product_id.display_name,
+                        batch=line.batch_number or _("(not entered)"),
+                        manufacturing=line.manufacturing_date,
+                    )
+                )
+
     @api.constrains("product_id", "quantity", "shipment_id")
     def _check_purchase_order_lines(self):
         if self.env.context.get("skip_po_line_match"):

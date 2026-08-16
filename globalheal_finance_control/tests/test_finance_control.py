@@ -40,8 +40,8 @@ class TestGlobalHealFinanceControl(TransactionCase):
             ],
             limit=1,
         )
-        assert cls.expense_account, "The Ethiopian chart must provide an expense account"
-        assert cls.income_account, "The Ethiopian chart must provide an income account"
+        assert cls.expense_account, "The configured chart must provide an expense account"
+        assert cls.income_account, "The configured chart must provide an income account"
         cls.approver = new_test_user(
             cls.env,
             login="finance-approver-test",
@@ -74,11 +74,28 @@ class TestGlobalHealFinanceControl(TransactionCase):
             }
         )
 
-    def test_ethiopian_accounting_baseline_is_loaded(self):
-        self.assertEqual(self.company.partner_id.country_id, self.env.ref("base.et"))
-        self.assertEqual(self.company.account_fiscal_country_id, self.env.ref("base.et"))
-        self.assertEqual(self.company.currency_id, self.env.ref("base.ETB"))
-        self.assertEqual(self.company.chart_template, "et")
+    def test_configured_accounting_baseline_is_available(self):
+        self.assertTrue(self.company.currency_id)
+        self.assertTrue(self.company.account_fiscal_country_id)
+        self.assertTrue(self.company.chart_template)
+
+    def test_finance_dashboard_is_the_accounting_landing_page(self):
+        menu = self.env.ref("account.menu_board_journal_1")
+        dashboard_action = self.env.ref(
+            "globalheal_finance_control.action_globalheal_finance_dashboard"
+        )
+        self.assertEqual(menu.action, dashboard_action)
+        self.assertEqual(dashboard_action.path, "accounting")
+        self.assertEqual(
+            self.env.ref("account.open_account_journal_dashboard_kanban").path,
+            "accounting-journal-dashboard",
+        )
+        self.assertIn(
+            self.env.ref(
+                "globalheal_finance_control.group_globalheal_finance_user"
+            ),
+            menu.group_ids,
+        )
 
     def test_vendor_bill_requires_independent_approval_before_posting(self):
         bill = self._vendor_bill()
@@ -342,9 +359,48 @@ class TestGlobalHealFinanceControl(TransactionCase):
         bill = self._vendor_bill()
         bill.globalheal_finance_request_reason = "Dashboard pending item"
         bill.action_submit_globalheal_finance_approval()
-        dashboard = self.env["account.move"].get_globalheal_finance_dashboard()
+        dashboard = self.env["account.move"].with_user(
+            self.approver
+        ).get_globalheal_finance_dashboard()
         self.assertEqual(dashboard["currency_id"], self.company.currency_id.id)
         self.assertGreaterEqual(dashboard["attention"]["pending_finance_approvals"], 1)
         self.assertIn("receivables", dashboard)
         self.assertIn("payables", dashboard)
         self.assertIn("month", dashboard)
+        self.assertIn("kpis", dashboard)
+        self.assertIn("profitability", dashboard)
+        self.assertIn("inventory", dashboard)
+        self.assertIn("imports", dashboard)
+        self.assertIn("cash_flow", dashboard)
+        self.assertIn("alerts", dashboard)
+        self.assertEqual(len(dashboard["receivables"]["ageing"]), 5)
+        self.assertEqual(len(dashboard["payables"]["ageing"]), 5)
+
+    def test_dashboard_custom_period_is_normalized(self):
+        dashboard = (
+            self.env["account.move"]
+            .with_user(self.approver)
+            .get_globalheal_finance_dashboard(
+                {
+                    "period": "custom",
+                    "date_from": "2026-07-20",
+                    "date_to": "2026-07-01",
+                }
+            )
+        )
+        self.assertEqual(dashboard["period"]["date_from"], "2026-07-01")
+        self.assertEqual(dashboard["period"]["date_to"], "2026-07-20")
+
+    def test_dashboard_rejects_users_outside_finance_group(self):
+        sales_user = new_test_user(
+            self.env,
+            login="dashboard-sales-test",
+            groups="base.group_user",
+            company_id=self.company.id,
+        )
+        with self.assertRaisesRegex(
+            AccessError, "not allowed to view the finance dashboard"
+        ):
+            self.env["account.move"].with_user(
+                sales_user
+            ).get_globalheal_finance_dashboard()

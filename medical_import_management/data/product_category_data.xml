@@ -1,0 +1,6 @@
+<odoo noupdate="1">
+    <record id="product_category_medical_import" model="product.category">
+        <field name="name">Imported Medical Products</field>
+        <field name="property_cost_method">average</field>
+    </record>
+</odoo>

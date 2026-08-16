@@ -1,13 +1,18 @@
 services:
   db:
     image: postgres:16
+    container_name: medical_db
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
       POSTGRES_USER: ${POSTGRES_USER:-odoo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
       PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - odoo-db-data:/var/lib/postgresql/data/pgdata
+    networks:
+      - medical_network
     healthcheck:
       test:
         [
@@ -19,10 +24,33 @@ services:
       retries: 10
     restart: unless-stopped
 
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: medical_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-PgAdmin@Secure123}
+      SCRIPT_NAME: /pgadmin
+      PGADMIN_CONFIG_PROXY_X_FOR_COUNT: 1
+      PGADMIN_CONFIG_PROXY_X_PROTO_COUNT: 1
+      PGADMIN_CONFIG_PROXY_X_HOST_COUNT: 1
+      PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: "False"
+      PGADMIN_CONFIG_CHECK_EMAIL_DELIVERABILITY: False
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    networks:
+      - medical_network
+    depends_on:
+      - db
+    restart: unless-stopped
+
   odoo:
     build:
       context: .
       dockerfile: Dockerfile
+    container_name: medical_odoo
     depends_on:
       db:
         condition: service_healthy
@@ -50,6 +78,8 @@ services:
       - ./medical_website:/mnt/extra-addons/medical_website:ro
       - ./third_party_addons/odoomates_accounting:/mnt/third-party-addons:ro
       - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
+    networks:
+      - medical_network
     command:
       - /usr/local/bin/medical-odoo-entrypoint
     restart: unless-stopped
@@ -57,3 +87,8 @@ services:
 volumes:
   odoo-db-data:
   odoo-web-data:
+  pgadmin-data:
+
+networks:
+  medical_network:
+    driver: bridge

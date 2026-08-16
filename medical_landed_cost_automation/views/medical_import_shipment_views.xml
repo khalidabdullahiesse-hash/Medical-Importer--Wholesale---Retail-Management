@@ -7,16 +7,24 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_medical_landed_costs" type="object" class="oe_stat_button"
-                        icon="fa-calculator" invisible="medical_landed_cost_count == 0">
+                        icon="fa-calculator"
+                        invisible="medical_landed_cost_count == 0 or medical_landed_cost_managed_by_finance">
                     <field name="medical_landed_cost_count" widget="statinfo" string="Landed Costs"/>
                 </button>
+                <field name="medical_landed_cost_managed_by_finance" invisible="1"/>
             </xpath>
             <xpath expr="//page[.//field[@name='freight_cost']]/group" position="after">
+                <div class="alert alert-info" role="status"
+                     invisible="state == 'closed' or medical_landed_cost_managed_by_finance">
+                    Enter the import charges, release the shipment, then click Close.
+                    Closing posts the receipt and calculates one draft landed cost.
+                </div>
                 <button name="action_create_medical_landed_cost" type="object"
                         string="Calculate Landed Cost" class="btn-primary"
                         groups="stock.group_stock_manager"
-                        invisible="not picking_id or state not in ('released', 'closed')"/>
-                <field name="medical_landed_cost_ids" readonly="1">
+                        invisible="not picking_id or state != 'closed' or medical_landed_cost_count != 0 or medical_landed_cost_managed_by_finance"/>
+                <field name="medical_landed_cost_ids" readonly="1"
+                       invisible="medical_landed_cost_managed_by_finance">
                     <list><field name="name"/><field name="date"/><field name="amount_total"/><field name="state" widget="badge"/></list>
                 </field>
             </xpath>
